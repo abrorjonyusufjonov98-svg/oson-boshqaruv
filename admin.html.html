@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel — To'lov Murojaatlari va 30 Kunlik Obuna</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            background: radial-gradient(circle at top left, #13294b 0%, #070d19 55%, #05181e 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            padding: 24px 16px;
+            line-height: 1.45;
+        }
+
+        .container {
+            max-width: 1160px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .card {
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            border-radius: 18px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(12px);
+        }
+
+        .header-card {
+            padding: 22px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .badge-pill {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 5px 11px;
+            border-radius: 999px;
+            background: rgba(251, 191, 36, 0.14);
+            color: #fde68a;
+            border: 1px solid rgba(251, 191, 36, 0.32);
+            margin-bottom: 8px;
+        }
+
+        h1 {
+            font-size: 22px;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 6px;
+        }
+
+        .meta-line {
+            font-size: 13px;
+            color: #94a3b8;
+        }
+
+        .meta-line strong.sky {
+            color: #7dd3fc;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        .meta-line strong.emerald {
+            color: #6ee7b7;
+        }
+
+        .btn {
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 700;
+            border-radius: 11px;
+            padding: 10px 16px;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.12s ease, background-color 0.15s ease;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-sky {
+            background: #0ea5e9;
+            color: #04131e;
+        }
+
+        .btn-sky:hover {
+            background: #38bdf8;
+        }
+
+        .btn-emerald {
+            background: #10b981;
+            color: #041c14;
+            padding: 8px 13px;
+            font-size: 12px;
+        }
+
+        .btn-emerald:hover {
+            background: #34d399;
+        }
+
+        .btn-muted {
+            background: #1e293b;
+            color: #fca5a5;
+            padding: 8px 12px;
+            font-size: 12px;
+        }
+
+        .btn-muted:hover {
+            background: rgba(244, 63, 94, 0.22);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        @media (max-width: 760px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            h1 {
+                font-size: 18px;
+            }
+        }
+
+        .stat-card {
+            padding: 18px 20px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #94a3b8;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 800;
+            margin-top: 6px;
+        }
+
+        .text-amber { color: #fcd34d; }
+        .text-white { color: #ffffff; }
+        .text-emerald { color: #34d399; }
+        .text-sky { color: #7dd3fc; }
+        .text-rose { color: #fda4af; }
+
+        .section-head {
+            padding: 16px 20px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-weight: 700;
+            font-size: 15px;
+            color: #ffffff;
+        }
+
+        .section-sub {
+            font-size: 12px;
+            font-weight: 600;
+            color: #6ee7b7;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 740px;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 13.5px;
+        }
+
+        thead {
+            background: rgba(2, 6, 23, 0.55);
+            border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+        }
+
+        th {
+            padding: 12px 18px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #94a3b8;
+        }
+
+        td {
+            padding: 14px 18px;
+            border-bottom: 1px solid rgba(30, 41, 59, 0.85);
+            vertical-align: middle;
+        }
+
+        tbody tr:hover {
+            background: rgba(30, 41, 59, 0.45);
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 700;
+        }
+
+        .badge-pending {
+            background: rgba(251, 191, 36, 0.16);
+            color: #fde68a;
+        }
+
+        .badge-active {
+            background: rgba(16, 185, 129, 0.16);
+            color: #6ee7b7;
+        }
+
+        .badge-expired {
+            background: rgba(244, 63, 94, 0.16);
+            color: #fda4af;
+        }
+
+        .sub-line {
+            font-size: 12px;
+            color: #94a3b8;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            margin-top: 2px;
+        }
+
+        .empty-cell {
+            text-align: center;
+            padding: 32px 18px;
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .actions-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="card header-card">
+            <div>
+                <span class="badge-pill">Admin Boshqaruv Paneli • Firebase Sinxron</span>
+                <h1>To'lov Murojaatlari va 30 Kunlik Obuna (39 900 so'm)</h1>
+                <p class="meta-line">
+                    Karta: <strong class="sky">4067 0700 0078 4178</strong> • Chek Telegram: <strong class="emerald">@abrorjon_yusufjonov</strong>
+                </p>
+            </div>
+            <button onclick="renderAllAdmin()" class="btn btn-sky" type="button">
+                <i class="fa-solid fa-rotate"></i> Yangilash
+            </button>
+        </header>
+
+        <div class="stats-grid">
+            <div class="card stat-card">
+                <p class="stat-label">Yangi to'lov murojaatlari</p>
+                <p id="adm-pending-requests" class="stat-value text-amber">0</p>
+            </div>
+            <div class="card stat-card">
+                <p class="stat-label">Bazadagi obunalar</p>
+                <p id="adm-total-subs" class="stat-value text-white">0</p>
+            </div>
+            <div class="card stat-card">
+                <p class="stat-label">Faol 30 kunlik obuna</p>
+                <p id="adm-active-subs" class="stat-value text-emerald">0</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="section-head">
+                <span>Kelib tushgan to'lov murojaatlari (Click 39 900 so'm)</span>
+                <span class="section-sub">Firebase Realtime Database</span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Vaqt</th>
+                            <th>Foydalanuvchi / Login</th>
+                            <th>Markaz</th>
+                            <th>Summa</th>
+                            <th>Holat</th>
+                            <th class="text-right">Amal</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-requests-tbody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="section-head">
+                <span>Obuna muddatlari (30 kunlik nazorat)</span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Foydalanuvchi / Login</th>
+                            <th>User ID</th>
+                            <th>Obuna holati</th>
+                            <th>Tugash sanasi</th>
+                            <th class="text-right">Amal</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-subs-tbody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const FIREBASE_DB_URL = "https://boshqaruv-markaz-default-rtdb.firebaseio.com";
+        const SUBSCRIPTION_DAYS = 30;
+
+        let cloudRequests = [];
+        let cloudSubscriptions = {};
+
+        async function loadFromFirebase() {
+            try {
+                const [reqRes, subRes] = await Promise.all([
+                    fetch(`${FIREBASE_DB_URL}/payment_requests.json`),
+                    fetch(`${FIREBASE_DB_URL}/subscriptions.json`)
+                ]);
+                const reqData = reqRes.ok ? await reqRes.json() : null;
+                const subData = subRes.ok ? await subRes.json() : null;
+
+                cloudRequests = reqData && typeof reqData === "object"
+                    ? Object.values(reqData).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+                    : [];
+
+                cloudSubscriptions = subData && typeof subData === "object" ? subData : {};
+            } catch (err) {
+                console.error("Firebase o'qishda xatolik:", err);
+            }
+        }
+
+        async function acceptPayment30Days(uid, reqId = null, userMeta = {}) {
+            if (!uid || uid === "guest") {
+                return alert("Foydalanuvchi ID si topilmadi.");
+            }
+
+            const now = Date.now();
+            const existing = cloudSubscriptions[uid] || {};
+            const baseTime = Math.max(now, Number(existing.paidUntil || 0));
+            const newPaidUntil = baseTime + SUBSCRIPTION_DAYS * 24 * 60 * 60 * 1000;
+
+            const subPayload = {
+                uid,
+                name: userMeta.name || existing.name || "Foydalanuvchi",
+                login: userMeta.login || existing.login || "-",
+                paidUntil: newPaidUntil,
+                paymentPending: false,
+                updatedAt: now
+            };
+
+            await fetch(`${FIREBASE_DB_URL}/subscriptions/${encodeURIComponent(uid)}.json`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(subPayload)
+            });
+
+            if (reqId) {
+                await fetch(`${FIREBASE_DB_URL}/payment_requests/${encodeURIComponent(reqId)}.json`, {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        status: "approved",
+                        approvedAt: now,
+                        paidUntil: newPaidUntil
+                    })
+                });
+            }
+
+            await renderAllAdmin();
+            alert("To'lov qabul qilindi! Foydalanuvchiga 30 kunlik obuna berildi.");
+        }
+
+        async function expireSubscriptionNow(uid) {
+            if (!uid || uid === "guest") return;
+            const existing = cloudSubscriptions[uid] || {};
+            await fetch(`${FIREBASE_DB_URL}/subscriptions/${encodeURIComponent(uid)}.json`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    ...existing,
+                    uid,
+                    paidUntil: 0,
+                    paymentPending: false,
+                    updatedAt: Date.now()
+                })
+            });
+            await renderAllAdmin();
+        }
+
+        function renderRequestsTable() {
+            const pendingCount = cloudRequests.filter(r => r.status === "pending").length;
+            document.getElementById('adm-pending-requests').innerText = pendingCount;
+
+            document.getElementById('admin-requests-tbody').innerHTML = cloudRequests.length ? cloudRequests.map(r => {
+                const isPending = r.status === "pending";
+                const badge = isPending
+                    ? `<span class="status-badge badge-pending">To'lov jarayonda</span>`
+                    : `<span class="status-badge badge-active">Tasdiqlangan (+30 kun)</span>`;
+
+                const safeName = encodeURIComponent(r.name || "");
+                const safeLogin = encodeURIComponent(r.login || "");
+
+                const actionBtn = (r.uid && r.uid !== "guest")
+                    ? `<button onclick="acceptPayment30Days('${r.uid}', '${r.reqId}', { name: decodeURIComponent('${safeName}'), login: decodeURIComponent('${safeLogin}') })" class="btn btn-emerald" type="button">
+                            <i class="fa-solid fa-check"></i> To'lovni qabul qildim
+                       </button>`
+                    : `<span class="sub-line">ID yo'q</span>`;
+
+                return `
+                    <tr>
+                        <td class="sub-line">${r.createdAt ? new Date(r.createdAt).toLocaleString('uz-UZ') : '-'}</td>
+                        <td>
+                            <div class="text-white" style="font-weight:700">${r.name || "Foydalanuvchi"}</div>
+                            <div class="sub-line">login: ${r.login || '-'}</div>
+                        </td>
+                        <td>${r.centerName || "HP CENTER"}</td>
+                        <td class="text-emerald" style="font-weight:700">${Number(r.amount || 39900).toLocaleString('uz-UZ')} so'm</td>
+                        <td>${badge}</td>
+                        <td class="text-right">${actionBtn}</td>
+                    </tr>
+                `;
+            }).join('') : `
+                <tr><td colspan="6" class="empty-cell">Hali to'lov murojaatlari kelib tushmagan</td></tr>
+            `;
+        }
+
+        function renderSubscriptionsTable() {
+            const entries = Object.values(cloudSubscriptions);
+            const now = Date.now();
+            const activeCount = entries.filter(s => Number(s.paidUntil || 0) > now).length;
+
+            document.getElementById('adm-total-subs').innerText = entries.length;
+            document.getElementById('adm-active-subs').innerText = activeCount;
+
+            document.getElementById('admin-subs-tbody').innerHTML = entries.length ? entries.map(s => {
+                const paidUntil = Number(s.paidUntil || 0);
+                const isActive = paidUntil > now;
+                const badge = isActive
+                    ? `<span class="status-badge badge-active">30 kunlik faol</span>`
+                    : `<span class="status-badge badge-expired">Muddati tugagan</span>`;
+
+                return `
+                    <tr>
+                        <td>
+                            <div class="text-white" style="font-weight:700">${s.name || "Foydalanuvchi"}</div>
+                            <div class="sub-line">login: ${s.login || '-'}</div>
+                        </td>
+                        <td class="text-sky sub-line">${s.uid}</td>
+                        <td>${badge}</td>
+                        <td class="sub-line">${isActive ? new Date(paidUntil).toLocaleString('uz-UZ') : "Tugagan / Obuna taklif qilinadi"}</td>
+                        <td class="text-right">
+                            <div class="actions-group">
+                                <button onclick="acceptPayment30Days('${s.uid}', null, { name: '${encodeURIComponent(s.name || '')}', login: '${encodeURIComponent(s.login || '')}' })" class="btn btn-emerald" type="button">
+                                    +30 kun berish
+                                </button>
+                                <button onclick="expireSubscriptionNow('${s.uid}')" class="btn btn-muted" type="button">
+                                    Tugatish
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('') : `
+                <tr><td colspan="5" class="empty-cell">Hali obuna yozuvlari yo'q</td></tr>
+            `;
+        }
+
+        async function renderAllAdmin() {
+            await loadFromFirebase();
+            renderRequestsTable();
+            renderSubscriptionsTable();
+        }
+
+        renderAllAdmin();
+        setInterval(renderAllAdmin, 3000);
+    </script>
+</body>
+</html>

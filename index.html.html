@@ -1,0 +1,2493 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HP CENTER — CRM va To'lov Tizimi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+        :root {
+            --snow-opacity: 1;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(155deg, #060b16 0%, #0d1a30 55%, #081e24 100%);
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+
+        .surface-shell {
+            background: rgba(10, 17, 32, 0.86);
+            border-color: rgba(148, 163, 184, 0.16);
+            backdrop-filter: blur(12px);
+        }
+
+        .surface-card {
+            background: rgba(15, 23, 42, 0.82);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            backdrop-filter: blur(12px);
+        }
+
+        .input-dark {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            color: #f8fafc;
+        }
+
+        .input-dark::placeholder {
+            color: #94a3b8;
+        }
+
+        .input-dark:focus {
+            outline: none;
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+        }
+
+        .nav-active {
+            background: linear-gradient(90deg, rgba(14, 165, 233, 0.22), rgba(16, 185, 129, 0.08));
+            color: #7dd3fc;
+            border-right: 3px solid #38bdf8;
+            font-weight: 700;
+        }
+
+        .action-btn {
+            transition: transform 0.15s ease, filter 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.06);
+            box-shadow: 0 8px 20px -6px rgba(56, 189, 248, 0.35);
+        }
+
+        .action-btn:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-reveal {
+            animation: fadeSlideUp 0.28s ease-out both;
+        }
+
+        #snow-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 5;
+            overflow: hidden;
+            opacity: var(--snow-opacity);
+            transition: opacity 0.35s ease;
+        }
+
+        .snowflake {
+            position: absolute;
+            top: -12%;
+            color: rgba(224, 242, 254, 0.75);
+            user-select: none;
+            filter: drop-shadow(0 0 4px rgba(186, 230, 253, 0.45));
+            animation-name: snowFall, snowSway;
+            animation-timing-function: linear, ease-in-out;
+            animation-iteration-count: infinite, infinite;
+        }
+
+        @keyframes snowFall {
+            0% { top: -10%; }
+            100% { top: 110%; }
+        }
+
+        @keyframes snowSway {
+            0%, 100% { transform: translateX(0px) rotate(0deg); }
+            50% { transform: translateX(18px) rotate(180deg); }
+        }
+
+        @media print {
+            .no-print, #snow-layer, #lesson-alert-banner { display: none !important; }
+            body { background: #fff !important; color: #000 !important; }
+            .surface-card, .surface-shell { background: #fff !important; color: #000 !important; border: 1px solid #cbd5e1 !important; }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+<div id="snow-layer" aria-hidden="true"></div>
+
+<!-- KIRISH / RO'YXATDAN O'TISH EKRANI -->
+<div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 relative z-10">
+    <div class="surface-card max-w-md w-full rounded-2xl p-7 sm:p-8 space-y-6 animate-reveal">
+        <div class="text-center space-y-2">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center text-white font-extrabold text-xl mx-auto shadow-lg overflow-hidden border border-amber-300/40">
+                <span class="brand-initials">OM</span>
+                <img class="brand-logo-img w-full h-full object-cover hidden" alt="Logo">
+            </div>
+            <h1 class="text-2xl font-extrabold text-white tracking-tight brand-center-name">HP CENTER</h1>
+            <p id="auth-subtitle" class="text-xs sm:text-sm text-slate-300">Login va parol bilan shaxsiy kabinetga kirish</p>
+        </div>
+
+        <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+            <div>
+                <label class="text-xs font-semibold text-slate-300 uppercase">Login yoki telefon raqam</label>
+                <input type="text" id="login-identifier" required placeholder="Login yoki +998 90 123 45 67" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm mt-1">
+            </div>
+            <div>
+                <label class="text-xs font-semibold text-slate-300 uppercase">Parol</label>
+                <input type="password" id="login-password" required placeholder="Parolingizni kiriting" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm mt-1">
+            </div>
+            <button type="submit" id="login-submit-btn" class="action-btn w-full bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold py-2.5 rounded-xl text-sm shadow-md">
+                Tizimga kirish
+            </button>
+        </form>
+
+        <form id="register-form" onsubmit="handleRegister(event)" class="space-y-3.5 hidden">
+            <div>
+                <label class="text-xs font-semibold text-slate-300 uppercase">Ismingiz (Rahbar F.I.Sh)</label>
+                <input type="text" id="reg-name" required placeholder="Masalan: Rustamov Javohir" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm mt-1">
+            </div>
+            <div>
+                <label class="text-xs font-semibold text-slate-300 uppercase">O'quv markazi nomi</label>
+                <input type="text" id="reg-center-name" placeholder="Masalan: HP CENTER" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm mt-1">
+            </div>
+            <div>
+                <label class="text-xs font-semibold text-slate-300 uppercase">Login yarating</label>
+                <input type="text" id="reg-login" required placeholder="Masalan: admin_markaz" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm mt-1">
+            </div>
+            <div>
+                <label class="text-xs font-semibold text-slate-300 uppercase">Telefon raqami (ixtiyoriy)</label>
+                <input type="tel" id="reg-phone" placeholder="+998 90 123 45 67" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm mt-1">
+            </div>
+            <div>
+                <label class="text-xs font-semibold text-slate-300 uppercase">Parol yarating (kamida 6 belgi)</label>
+                <input type="password" id="reg-password" required minlength="6" placeholder="Kamida 6 ta belgi" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm mt-1">
+            </div>
+            <div>
+                <label class="text-xs font-semibold text-slate-300 uppercase">Parolni tasdiqlang</label>
+                <input type="password" id="reg-password-confirm" required minlength="6" placeholder="Parolni qayta kiriting" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm mt-1">
+            </div>
+            <button type="submit" id="reg-submit-btn" class="action-btn w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-2.5 rounded-xl text-sm shadow-md">
+                Ro'yxatdan o'tish va kirish
+            </button>
+        </form>
+
+        <div class="pt-2 border-t border-slate-800 text-center">
+            <button type="button" onclick="toggleAuthMode()" id="toggle-auth-btn" class="text-xs font-semibold text-sky-300 hover:text-sky-200 hover:underline">
+                Yangi login va parol yaratib ro'yxatdan o'tish
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ASOSIY ILOVA -->
+<div id="app-screen" class="min-h-screen hidden flex-col relative z-10">
+    <div id="lesson-alert-banner" class="hidden bg-amber-400 text-slate-950 px-4 py-2.5 text-xs sm:text-sm font-bold flex items-center justify-between gap-3 shadow-md z-40">
+        <div class="flex items-center gap-2">
+            <i class="fa-solid fa-bell"></i>
+            <span id="lesson-alert-text">Dars vaqti bo'ldi!</span>
+        </div>
+        <button onclick="stopRingtoneAndBanner()" class="bg-slate-950 text-amber-300 px-3 py-1 rounded-lg text-xs font-bold hover:bg-slate-800">
+            O'chirish
+        </button>
+    </div>
+
+    <div class="flex flex-1 min-h-0">
+        <!-- MOBIL MENYU -->
+        <div id="mobile-drawer" class="fixed inset-0 z-40 hidden md:hidden no-print">
+            <div onclick="toggleMobileDrawer(false)" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs"></div>
+            <aside class="surface-shell relative w-72 max-w-[82vw] h-full border-r flex flex-col justify-between z-10 overflow-y-auto">
+                <div>
+                    <div class="p-5 border-b border-slate-800 flex items-center justify-between gap-2">
+                        <button type="button" onclick="toggleMobileDrawer(false); openBrandModal();" class="flex items-center gap-3 text-left group min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center text-white font-extrabold text-sm shadow overflow-hidden border border-amber-300/40 shrink-0">
+                                <span class="brand-initials">OM</span>
+                                <img class="brand-logo-img w-full h-full object-cover hidden" alt="Logo">
+                            </div>
+                            <div class="min-w-0">
+                                <span class="font-extrabold text-base tracking-tight text-white block truncate group-hover:text-sky-300 brand-center-name">HP CENTER</span>
+                                <span class="text-[10px] text-amber-200/90 block">Nomi va logotipni o'zgartirish</span>
+                            </div>
+                        </button>
+                        <button onclick="toggleMobileDrawer(false)" class="text-slate-400 hover:text-white p-1.5">
+                            <i class="fa-solid fa-xmark text-lg"></i>
+                        </button>
+                    </div>
+                    <nav id="mobile-nav-container" class="mt-3 space-y-1 px-2"></nav>
+                </div>
+
+                <div class="p-4 border-t border-slate-800 space-y-2.5">
+                    <button onclick="toggleMobileDrawer(false); openDirectorModal();" class="w-full flex items-center gap-3 bg-slate-900/70 hover:bg-slate-800/80 p-2.5 rounded-xl text-left transition border border-slate-800">
+                        <div class="w-9 h-9 rounded-full bg-sky-500/20 text-sky-300 flex items-center justify-center font-bold text-xs shrink-0" id="director-initials-mobile">RB</div>
+                        <div class="overflow-hidden">
+                            <p class="text-xs font-bold text-white truncate director-name-sync">Rahbar kiritilmagan</p>
+                            <p class="text-[11px] text-slate-400 truncate director-role-sync">Kiritish uchun bosing</p>
+                        </div>
+                    </button>
+                    <button onclick="toggleMobileDrawer(false); requestLogout();" class="w-full flex items-center justify-center gap-2 text-xs font-semibold text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 py-2 rounded-lg transition">
+                        <i class="fa-solid fa-right-from-bracket"></i> Tizimdan chiqish
+                    </button>
+                </div>
+            </aside>
+        </div>
+
+        <!-- DESKTOP SIDEBAR -->
+        <aside class="surface-shell w-64 border-r hidden md:flex flex-col justify-between shrink-0 no-print">
+            <div>
+                <div class="p-5 border-b border-slate-800 flex items-center justify-between gap-2">
+                    <button type="button" onclick="openBrandModal()" title="Markaz nomi va logotipini o'zgartirish" class="flex items-center gap-3 text-left group min-w-0">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center text-white font-extrabold text-sm shadow overflow-hidden border border-amber-300/40 shrink-0">
+                            <span class="brand-initials">OM</span>
+                            <img class="brand-logo-img w-full h-full object-cover hidden" alt="Logo">
+                        </div>
+                        <div class="min-w-0">
+                            <span class="font-extrabold text-base tracking-tight text-white block truncate group-hover:text-sky-300 brand-center-name">HP CENTER</span>
+                            <span class="text-[10px] text-amber-200/90 block">Logotip va nomni tahrirlash</span>
+                        </div>
+                    </button>
+                </div>
+                <nav id="desktop-nav-container" class="mt-4 space-y-1"></nav>
+            </div>
+
+            <div class="p-4 border-t border-slate-800 space-y-2.5">
+                <button onclick="openDirectorModal()" class="w-full flex items-center gap-3 bg-slate-900/70 hover:bg-slate-800/80 p-2.5 rounded-xl text-left transition border border-slate-800">
+                    <div class="w-9 h-9 rounded-full bg-sky-500/20 text-sky-300 flex items-center justify-center font-bold text-xs shrink-0" id="director-initials">RB</div>
+                    <div class="overflow-hidden">
+                        <p class="text-xs font-bold text-white truncate" id="director-name-display">Rahbar kiritilmagan</p>
+                        <p class="text-[11px] text-slate-400 truncate" id="director-role-display">Kiritish uchun bosing</p>
+                    </div>
+                </button>
+                <button onclick="requestLogout()" class="w-full flex items-center justify-center gap-2 text-xs font-semibold text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 py-2 rounded-lg transition">
+                    <i class="fa-solid fa-right-from-bracket"></i> Tizimdan chiqish
+                </button>
+            </div>
+        </aside>
+
+        <!-- ASOSIY KONTENT -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <header class="surface-shell border-b px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-20 no-print">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <button onclick="toggleMobileDrawer(true)" class="md:hidden p-2 rounded-lg text-slate-200 hover:bg-slate-800" aria-label="Menyuni ochish">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+                    <h2 id="page-title" class="text-base sm:text-xl font-bold text-white truncate">Statistika dashboard</h2>
+                    <span id="trial-timer-badge" class="bg-amber-400/15 text-amber-200 border border-amber-300/30 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold">Sinov: 10:00</span>
+                </div>
+
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button onclick="openSubscriptionModal(false)" class="action-btn bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold px-3 py-2 rounded-lg flex items-center gap-1.5 shadow-sm">
+                        <i class="fa-solid fa-crown"></i> <span>Obuna (39 900 so'm)</span>
+                    </button>
+                    <button onclick="testIphoneRingtone30s()" title="30 soniyalik iPhone ringtone signalini tekshirish" class="action-btn bg-slate-800 hover:bg-slate-700 text-amber-200 border border-amber-300/25 text-xs font-semibold px-2.5 py-2 rounded-lg flex items-center gap-1">
+                        <i class="fa-solid fa-volume-high"></i> <span class="hidden lg:inline">Ringtone</span>
+                    </button>
+                    <button onclick="toggleSnow()" id="snow-toggle-btn" class="action-btn bg-slate-800 hover:bg-slate-700 text-sky-200 border border-sky-400/25 text-xs font-semibold px-2.5 py-2 rounded-lg">
+                        ❄️ Qor: Yonilgan
+                    </button>
+                    <button onclick="openPaymentModal()" class="action-btn bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-bold px-3.5 py-2 rounded-lg flex items-center gap-1.5 shadow-sm">
+                        <i class="fa-solid fa-plus"></i> <span>To'lov qabul qilish</span>
+                    </button>
+                </div>
+            </header>
+
+            <main id="main-content" class="flex-1 p-4 sm:p-6 space-y-6 animate-reveal">
+                <!-- 1. STATISTIKA DASHBOARD -->
+                <section id="tab-dashboard" class="space-y-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+                        <div class="surface-card p-5 rounded-xl">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold text-slate-400 uppercase">Jami o'quvchilar</span>
+                                <span class="w-9 h-9 rounded-lg bg-sky-500/15 text-sky-300 flex items-center justify-center"><i class="fa-solid fa-users"></i></span>
+                            </div>
+                            <h3 id="stat-students" class="text-2xl font-bold text-white mt-3">0 ta</h3>
+                            <p class="text-xs text-slate-400 mt-1">Faol guruhlardagi o'quvchilar</p>
+                        </div>
+
+                        <div class="surface-card p-5 rounded-xl">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold text-slate-400 uppercase">Umumiy tushum</span>
+                                <span class="w-9 h-9 rounded-lg bg-emerald-500/15 text-emerald-300 flex items-center justify-center"><i class="fa-solid fa-coins"></i></span>
+                            </div>
+                            <h3 id="stat-income" class="text-2xl font-bold text-emerald-400 mt-3">0 so'm</h3>
+                            <p class="text-xs text-slate-400 mt-1">Barcha to'lov usullari bo'yicha</p>
+                        </div>
+
+                        <div class="surface-card p-5 rounded-xl">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold text-slate-400 uppercase">Jami qarzdorlik</span>
+                                <span class="w-9 h-9 rounded-lg bg-rose-500/15 text-rose-300 flex items-center justify-center"><i class="fa-solid fa-circle-exclamation"></i></span>
+                            </div>
+                            <h3 id="stat-debt" class="text-2xl font-bold text-rose-400 mt-3">0 so'm</h3>
+                            <p id="stat-debtors-count" class="text-xs text-rose-300/90 mt-1">0 ta qarzdor o'quvchi</p>
+                        </div>
+
+                        <div class="surface-card p-5 rounded-xl">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold text-slate-400 uppercase">Faol guruhlar</span>
+                                <span class="w-9 h-9 rounded-lg bg-indigo-500/15 text-indigo-300 flex items-center justify-center"><i class="fa-solid fa-layer-group"></i></span>
+                            </div>
+                            <h3 id="stat-groups" class="text-2xl font-bold text-white mt-3">0 ta</h3>
+                            <p class="text-xs text-slate-400 mt-1">O'quv markazi guruhlari</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                        <div class="surface-card p-4 rounded-xl flex items-center justify-between">
+                            <div>
+                                <p class="text-xs text-slate-400">Imtihon natijalari</p>
+                                <p id="stat-exams" class="text-lg font-bold text-sky-300 mt-0.5">0 ta</p>
+                            </div>
+                            <i class="fa-solid fa-graduation-cap text-sky-300/80 text-xl"></i>
+                        </div>
+                        <div class="surface-card p-4 rounded-xl flex items-center justify-between">
+                            <div>
+                                <p class="text-xs text-slate-400">SMS / Qo'ng'iroqlar</p>
+                                <p id="stat-sms" class="text-lg font-bold text-amber-300 mt-0.5">0 ta</p>
+                            </div>
+                            <i class="fa-solid fa-phone text-amber-300/80 text-xl"></i>
+                        </div>
+                        <div class="surface-card p-4 rounded-xl flex items-center justify-between">
+                            <div>
+                                <p class="text-xs text-slate-400">Jadvaldagi darslar</p>
+                                <p id="stat-schedules" class="text-lg font-bold text-emerald-300 mt-0.5">0 ta</p>
+                            </div>
+                            <i class="fa-solid fa-calendar-check text-emerald-300/80 text-xl"></i>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2 surface-card p-5 rounded-xl">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="font-bold text-white">Qarzdor o'quvchilar ro'yxati</h3>
+                                <button onclick="sendBulkSMS()" class="text-xs bg-rose-500/15 text-rose-300 hover:bg-rose-500/25 px-3 py-1.5 rounded-lg font-medium">
+                                    <i class="fa-solid fa-phone mr-1"></i> Qarzdorlarga qo'ng'iroq
+                                </button>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse min-w-[480px]">
+                                    <thead>
+                                        <tr class="border-b border-slate-800 text-xs text-slate-400 uppercase">
+                                            <th class="py-2.5">ID</th>
+                                            <th class="py-2.5">O'quvchi</th>
+                                            <th class="py-2.5">Guruh</th>
+                                            <th class="py-2.5">Qarz</th>
+                                            <th class="py-2.5 text-right">Amal</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="dashboard-debtors" class="text-sm divide-y divide-slate-800/80"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="surface-card p-5 rounded-xl">
+                            <h3 class="font-bold text-white mb-4">To'lov usullari ulushi</h3>
+                            <div id="payment-methods-stats" class="space-y-4"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. DARS JADVALI -->
+                <section id="tab-schedule" class="hidden space-y-6">
+                    <div class="surface-card p-5 rounded-xl space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h3 class="font-bold text-white">Haftalik dars jadvali</h3>
+                                <p class="text-xs text-slate-400">Guruh yaratilganda kun va soat avtomatik qo'shiladi; dars soati kelganda 30s iPhone ringtone chalinadi.</p>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5" id="schedule-day-buttons"></div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-800">
+                            <select id="sched-group" class="input-dark rounded-lg px-3 py-2 text-sm">
+                                <option value="">Guruhni tanlang</option>
+                            </select>
+                            <input type="time" id="sched-time" value="15:00" class="input-dark rounded-lg px-3 py-2 text-sm">
+                            <input type="text" id="sched-room" placeholder="Xona (masalan: 2-xona)" class="input-dark rounded-lg px-3 py-2 text-sm">
+                            <button onclick="addScheduleItem()" class="bg-sky-500 hover:bg-sky-400 text-slate-950 text-sm font-bold px-4 py-2 rounded-lg">
+                                <i class="fa-solid fa-plus mr-1"></i> Jadvalga qo'shish
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="surface-card rounded-xl overflow-hidden">
+                        <div class="p-4 border-b border-slate-800 flex flex-wrap justify-between items-center gap-2">
+                            <span class="font-bold text-white">Tanlangan kun darslari: <span id="active-day-label" class="text-sky-300">Dushanba (DU)</span></span>
+                            <span id="active-day-count" class="text-xs text-slate-400">0 ta dars</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse min-w-[520px]">
+                                <thead class="bg-slate-900/70 border-b border-slate-800 text-xs text-slate-400 uppercase">
+                                    <tr>
+                                        <th class="py-3 px-4">Soat</th>
+                                        <th class="py-3 px-4">Guruh</th>
+                                        <th class="py-3 px-4">O'qituvchi</th>
+                                        <th class="py-3 px-4">Xona</th>
+                                        <th class="py-3 px-4 text-right">Amal</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="schedule-table" class="text-sm divide-y divide-slate-800/80"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. O'QUVCHILAR RO'YXATI -->
+                <section id="tab-students" class="hidden space-y-5">
+                    <div class="surface-card p-5 rounded-xl flex flex-wrap gap-3 items-center justify-between">
+                        <div class="flex flex-wrap gap-3 items-center w-full sm:w-auto">
+                            <input type="text" id="student-search" onkeyup="renderStudents()" placeholder="Ism yoki ID bo'yicha qidirish..." class="input-dark rounded-lg px-3.5 py-2 text-sm w-full sm:w-64">
+                            <select id="student-filter" onchange="renderStudents()" class="input-dark rounded-lg px-3.5 py-2 text-sm w-full sm:w-auto">
+                                <option value="all">Barcha o'quvchilar</option>
+                                <option value="debt">Faqat qarzdorlar</option>
+                                <option value="positive">Haqdorlar (balansi bor)</option>
+                            </select>
+                        </div>
+                        <button onclick="openStudentModal()" class="bg-sky-500 hover:bg-sky-400 text-slate-950 text-sm font-bold px-4 py-2 rounded-lg w-full sm:w-auto">
+                            <i class="fa-solid fa-user-plus mr-1"></i> Yangi o'quvchi qo'shish
+                        </button>
+                    </div>
+
+                    <div class="surface-card rounded-xl overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse min-w-[600px]">
+                                <thead class="bg-slate-900/70 border-b border-slate-800 text-xs text-slate-400 uppercase">
+                                    <tr>
+                                        <th class="py-3 px-4">ID raqam</th>
+                                        <th class="py-3 px-4">F.I.Sh</th>
+                                        <th class="py-3 px-4">Telefon</th>
+                                        <th class="py-3 px-4">Guruh</th>
+                                        <th class="py-3 px-4">Balans</th>
+                                        <th class="py-3 px-4 text-right">Amallar</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="students-table" class="text-sm divide-y divide-slate-800/80"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. DAVOMAT TIZIMI VA GURUHLAR -->
+                <section id="tab-groups" class="hidden space-y-6">
+                    <div class="flex justify-between items-center flex-wrap gap-3">
+                        <p class="text-sm text-slate-400">Guruh yaratishda hafta kunlari va dars soatini belgilang; o'quvchi "Keldi" bosilganda balansdan dars narxi yechiladi.</p>
+                        <button onclick="openGroupModal()" class="bg-sky-500 hover:bg-sky-400 text-slate-950 text-sm font-bold px-4 py-2 rounded-lg">
+                            <i class="fa-solid fa-plus mr-1"></i> Yangi guruh ochish
+                        </button>
+                    </div>
+                    <div id="groups-container" class="grid grid-cols-1 lg:grid-cols-2 gap-6"></div>
+                </section>
+
+                <!-- 5. IMTIHONLAR MODULI -->
+                <section id="tab-exams" class="hidden space-y-6">
+                    <div class="surface-card p-5 rounded-xl">
+                        <h3 class="font-bold text-white mb-3">Yangi imtihon natijasini kiritish</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3">
+                            <input type="text" id="exam-subject" placeholder="Fan nomi (masalan: Matematika)" class="input-dark rounded-lg px-3 py-2 text-sm">
+                            <select id="exam-student" class="input-dark rounded-lg px-3 py-2 text-sm">
+                                <option value="">O'quvchini tanlang</option>
+                            </select>
+                            <input type="number" step="0.1" id="exam-score" placeholder="Ball / Natija (masalan: 85)" class="input-dark rounded-lg px-3 py-2 text-sm">
+                            <input type="number" id="exam-max" value="100" placeholder="Maksimal ball" class="input-dark rounded-lg px-3 py-2 text-sm">
+                            <button onclick="addExamResult()" class="bg-sky-500 hover:bg-sky-400 text-slate-950 text-sm font-bold px-4 py-2 rounded-lg">
+                                <i class="fa-solid fa-check mr-1"></i> Natijani saqlash
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="surface-card rounded-xl overflow-hidden">
+                        <div class="p-4 border-b border-slate-800 font-bold text-white">Imtihon natijalari va reyting</div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse min-w-[560px]">
+                                <thead class="bg-slate-900/70 border-b border-slate-800 text-xs text-slate-400 uppercase">
+                                    <tr>
+                                        <th class="py-3 px-4">Sana</th>
+                                        <th class="py-3 px-4">O'quvchi</th>
+                                        <th class="py-3 px-4">Fan</th>
+                                        <th class="py-3 px-4">Natija</th>
+                                        <th class="py-3 px-4">Foiz</th>
+                                        <th class="py-3 px-4 text-right">Amal</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="exams-table" class="text-sm divide-y divide-slate-800/80"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 6. SMS XABARNOMA VA TELEFON QO'NG'IROG'I -->
+                <section id="tab-sms" class="hidden space-y-6">
+                    <div class="surface-card p-5 rounded-xl space-y-4">
+                        <div>
+                            <h3 class="font-bold text-white">SMS xabarnoma va tezkor qo'ng'iroq</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">Xabar yuborish tugmasi bosilganda telefon qo'ng'irog'iga (`tel:`) o'tadi.</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <select id="sms-audience" onchange="toggleSmsTargetInputs()" class="input-dark rounded-lg px-3 py-2 text-sm">
+                                <option value="student">Bitta tanlangan o'quvchiga</option>
+                                <option value="debtors">Qarzdor o'quvchilarga</option>
+                                <option value="group">Tanlangan guruhga</option>
+                                <option value="all">Barcha o'quvchilarga</option>
+                            </select>
+
+                            <select id="sms-student-select" class="input-dark rounded-lg px-3 py-2 text-sm">
+                                <option value="">O'quvchini tanlang</option>
+                            </select>
+
+                            <select id="sms-group" class="input-dark rounded-lg px-3 py-2 text-sm hidden">
+                                <option value="">Guruhni tanlang</option>
+                            </select>
+
+                            <input type="text" id="sms-message" value="Assalomu alaykum! O'quv markazi to'lov va dars jadvali bo'yicha eslatma yuboradi." class="input-dark rounded-lg px-3 py-2 text-sm md:col-span-3">
+                        </div>
+
+                        <div class="flex justify-end">
+                            <button onclick="triggerCallFromSmsForm()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 text-sm font-bold px-5 py-2.5 rounded-lg flex items-center gap-2 shadow-sm">
+                                <i class="fa-solid fa-phone"></i> Xabar yuborish (Qo'ng'iroqqa o'tish)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="surface-card rounded-xl overflow-hidden">
+                        <div class="p-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                            <h3 class="font-bold text-white">Barcha o'quvchilar ro'yxati</h3>
+                            <span id="sms-students-count" class="text-xs text-slate-400">0 ta o'quvchi</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse min-w-[620px]">
+                                <thead class="bg-slate-900/70 border-b border-slate-800 text-xs text-slate-400 uppercase">
+                                    <tr>
+                                        <th class="py-3 px-4">ID</th>
+                                        <th class="py-3 px-4">F.I.Sh</th>
+                                        <th class="py-3 px-4">Telefon</th>
+                                        <th class="py-3 px-4">Guruh</th>
+                                        <th class="py-3 px-4">Balans</th>
+                                        <th class="py-3 px-4 text-right">SMS / Qo'ng'iroq</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sms-students-table" class="text-sm divide-y divide-slate-800/80"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="surface-card rounded-xl overflow-hidden">
+                        <div class="p-4 border-b border-slate-800 font-bold text-white">Yuborilgan xabarnomalar va qo'ng'iroqlar jurnali</div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse min-w-[560px]">
+                                <thead class="bg-slate-900/70 border-b border-slate-800 text-xs text-slate-400 uppercase">
+                                    <tr>
+                                        <th class="py-3 px-4">Sana</th>
+                                        <th class="py-3 px-4">Qabul qiluvchi</th>
+                                        <th class="py-3 px-4">Raqam</th>
+                                        <th class="py-3 px-4">Xabar / Eslatma</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sms-log-table" class="text-sm divide-y divide-slate-800/80"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 7. TO'LOV HISOBOTLARI -->
+                <section id="tab-finance" class="hidden space-y-6">
+                    <div class="bg-gradient-to-r from-sky-600 via-indigo-600 to-emerald-600 rounded-xl p-6 text-white shadow-lg">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                            <div>
+                                <span class="bg-white/20 text-xs px-2.5 py-1 rounded-full font-medium">Onlayn to'lov simulyatori</span>
+                                <h3 class="text-xl font-bold mt-2">Click / Payme orqali ID bilan to'lash</h3>
+                                <p class="text-sm text-sky-100 mt-1">O'quvchi ID raqamini va qaysi oy uchunligini tanlab to'lov kiriting.</p>
+                            </div>
+                            <div class="flex flex-wrap gap-2 w-full md:w-auto">
+                                <input type="number" id="sim-id" placeholder="O'quvchi ID (1001)" class="px-3 py-2 rounded-lg text-slate-900 text-sm w-full sm:w-36 focus:outline-none">
+                                <select id="sim-month" class="px-3 py-2 rounded-lg text-slate-900 text-sm w-full sm:w-36 focus:outline-none"></select>
+                                <input type="number" id="sim-amount" placeholder="Summa (so'm)" value="500000" class="px-3 py-2 rounded-lg text-slate-900 text-sm w-full sm:w-32 focus:outline-none">
+                                <select id="sim-provider" class="px-3 py-2 rounded-lg text-slate-900 text-sm w-full sm:w-auto focus:outline-none">
+                                    <option value="Click">Click</option>
+                                    <option value="Payme">Payme</option>
+                                    <option value="Uzum">Uzum Bank</option>
+                                </select>
+                                <button onclick="simulateOnlinePayment()" class="bg-amber-300 hover:bg-amber-200 text-slate-950 font-bold px-4 py-2 rounded-lg text-sm w-full sm:w-auto">
+                                    To'lash
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="surface-card rounded-xl overflow-hidden">
+                        <div class="p-4 border-b border-slate-800 font-bold text-white">Barcha to'lovlar tarixi</div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse min-w-[600px]">
+                                <thead class="bg-slate-900/70 border-b border-slate-800 text-xs text-slate-400 uppercase">
+                                    <tr>
+                                        <th class="py-3 px-4">Sana</th>
+                                        <th class="py-3 px-4">O'quvchi (ID)</th>
+                                        <th class="py-3 px-4">Qaysi oy uchun</th>
+                                        <th class="py-3 px-4">To'lov turi</th>
+                                        <th class="py-3 px-4">Summa</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="transactions-table" class="text-sm divide-y divide-slate-800/80"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 8. HISOBOTLAR -->
+                <section id="tab-reports" class="hidden space-y-6">
+                    <div class="surface-card p-5 rounded-xl flex flex-wrap items-end justify-between gap-4">
+                        <div class="flex flex-wrap gap-4 w-full sm:w-auto">
+                            <div class="w-full sm:w-auto">
+                                <label class="text-xs font-semibold text-slate-300 uppercase">Boshlanish sanasi</label>
+                                <input type="date" id="rep-from" onchange="renderReports()" class="input-dark rounded-lg px-3 py-2 text-sm mt-1 block w-full">
+                            </div>
+                            <div class="w-full sm:w-auto">
+                                <label class="text-xs font-semibold text-slate-300 uppercase">Tugash sanasi</label>
+                                <input type="date" id="rep-to" onchange="renderReports()" class="input-dark rounded-lg px-3 py-2 text-sm mt-1 block w-full">
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+                            <button onclick="exportReportCSV()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold px-4 py-2 rounded-lg flex-1 sm:flex-initial">
+                                <i class="fa-solid fa-file-csv mr-1"></i> CSV yuklab olish
+                            </button>
+                            <button onclick="window.print()" class="bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium px-4 py-2 rounded-lg flex-1 sm:flex-initial">
+                                <i class="fa-solid fa-print mr-1"></i> Chop etish
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                        <div class="surface-card p-5 rounded-xl">
+                            <p class="text-xs text-slate-400 uppercase font-semibold">Tanlangan davr tushumi</p>
+                            <h3 id="rep-period-income" class="text-2xl font-bold text-emerald-400 mt-1">0 so'm</h3>
+                            <p id="rep-period-tx-count" class="text-xs text-slate-400 mt-2">0 ta to'lov</p>
+                        </div>
+                        <div class="surface-card p-5 rounded-xl">
+                            <p class="text-xs text-slate-400 uppercase font-semibold">Imtihonlar o'rtacha foizi</p>
+                            <h3 id="rep-exam-avg" class="text-2xl font-bold text-sky-300 mt-1">0%</h3>
+                            <p id="rep-exam-total" class="text-xs text-slate-400 mt-2">0 ta natija</p>
+                        </div>
+                        <div class="surface-card p-5 rounded-xl">
+                            <p class="text-xs text-slate-400 uppercase font-semibold">Yuborilgan xabarnomalar</p>
+                            <h3 id="rep-sms-total" class="text-2xl font-bold text-amber-300 mt-1">0 ta</h3>
+                            <p class="text-xs text-slate-400 mt-2">SMS/qo'ng'iroq jurnali</p>
+                        </div>
+                    </div>
+
+                    <div class="surface-card rounded-xl overflow-hidden">
+                        <div class="p-4 border-b border-slate-800 font-bold text-white">Tanlangan davr to'lovlari hisoboti</div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse min-w-[600px]">
+                                <thead class="bg-slate-900/70 border-b border-slate-800 text-xs text-slate-400 uppercase">
+                                    <tr>
+                                        <th class="py-3 px-4">Sana</th>
+                                        <th class="py-3 px-4">O'quvchi ID</th>
+                                        <th class="py-3 px-4">O'quvchi F.I.Sh</th>
+                                        <th class="py-3 px-4">Qaysi oy</th>
+                                        <th class="py-3 px-4">Usul</th>
+                                        <th class="py-3 px-4">Summa</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="reports-table" class="text-sm divide-y divide-slate-800/80"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 9. O'QITUVCHILAR OYLIGI -->
+                <section id="tab-teachers" class="hidden space-y-6">
+                    <div class="surface-card rounded-xl overflow-hidden">
+                        <div class="p-4 border-b border-slate-800 flex flex-wrap justify-between items-center gap-2">
+                            <h3 class="font-bold text-white">O'qituvchilar KPI va oylik maosh hisobi</h3>
+                            <span class="text-xs text-slate-400">Guruh tushumidan foiz asosida avtomatik hisoblanadi</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse min-w-[540px]">
+                                <thead class="bg-slate-900/70 border-b border-slate-800 text-xs text-slate-400 uppercase">
+                                    <tr>
+                                        <th class="py-3 px-4">O'qituvchi</th>
+                                        <th class="py-3 px-4">Biriktirilgan guruh</th>
+                                        <th class="py-3 px-4">Ulush (%)</th>
+                                        <th class="py-3 px-4">Guruh tushumi</th>
+                                        <th class="py-3 px-4">Hisoblangan oylik</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="teachers-table" class="text-sm divide-y divide-slate-800/80"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </main>
+
+            <footer class="surface-shell border-t px-4 sm:px-6 py-2.5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-300 shrink-0">
+                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                    <span class="text-slate-400">Qo'llab-quvvatlash markazi:</span>
+                    <a href="tel:+9983455187" class="font-semibold text-sky-300 hover:text-sky-200 flex items-center gap-1.5">
+                        <i class="fa-solid fa-phone"></i> +998 345 51 87
+                    </a>
+                </div>
+                <a href="https://t.me/abrorjon_yusufjonov" target="_blank" rel="noopener noreferrer" class="action-btn bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 shadow-sm">
+                    <i class="fa-brands fa-telegram text-sm"></i> Telegram (@abrorjon_yusufjonov)
+                </a>
+            </footer>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: CLICK OBUNA -->
+<div id="subscription-modal" class="fixed inset-0 bg-slate-950/90 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="surface-card rounded-2xl max-w-md w-full p-6 space-y-4 animate-reveal border border-amber-300/40">
+        <div class="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-amber-400/15 text-amber-300 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-crown"></i>
+                </div>
+                <div>
+                    <h3 id="sub-modal-title" class="font-bold text-lg text-white">Saytdan foydalanish vaqti tugadi</h3>
+                    <p id="sub-modal-subtitle" class="text-xs text-amber-200 mt-0.5">30 kunlik obuna narxi: 39 900 so'm</p>
+                </div>
+            </div>
+            <button id="sub-close-btn" onclick="closeModal('subscription-modal')" class="text-slate-400 hover:text-white">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 space-y-2 text-xs">
+            <div class="flex items-center justify-between text-slate-400">
+                <span>Qabul qiluvchi karta raqami:</span>
+                <button onclick="copyReceiverCard()" type="button" class="text-sky-300 hover:underline font-semibold">
+                    <i class="fa-regular fa-copy mr-1"></i> Nusxalash
+                </button>
+            </div>
+            <p class="font-mono text-sm sm:text-base font-extrabold text-white tracking-wider select-all">
+                4067 0700 0078 4178
+            </p>
+            <p class="text-slate-300">Summa: <strong class="text-emerald-400">39 900 so'm</strong> • Muddat: <strong class="text-sky-300">30 kun</strong></p>
+        </div>
+
+        <div id="payment-in-progress-box" class="hidden bg-amber-500/15 border border-amber-400/40 rounded-xl p-3.5 text-xs text-amber-100 space-y-2">
+            <div class="flex items-center gap-2 font-bold text-amber-200">
+                <i class="fa-solid fa-spinner fa-spin"></i>
+                <span>To'lov jarayonda</span>
+            </div>
+            <p>To'lovni amalga oshirgach, chekni Telegram orqali <strong>@abrorjon_yusufjonov</strong> ga yuboring. Admin tasdiqlagach, 30 kunlik obuna avtomatik faollashadi.</p>
+        </div>
+
+        <div class="space-y-2.5">
+            <a id="click-wallet-pay-link"
+               href="https://my.click.uz/services/pay?amount=39900&card_number=4067070000784178"
+               target="_blank"
+               rel="noopener noreferrer"
+               onclick="handleClickPayStart()"
+               class="action-btn w-full bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold py-3 px-4 rounded-xl text-sm flex items-center justify-center gap-2 shadow-md">
+                <i class="fa-solid fa-wallet"></i> Click hamyon orqali to'lash (39 900 so'm)
+            </a>
+
+            <a id="send-receipt-telegram-link"
+               href="https://t.me/abrorjon_yusufjonov"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="action-btn w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2">
+                <i class="fa-brands fa-telegram text-sm"></i> Chekni yuborish (@abrorjon_yusufjonov)
+            </a>
+
+            <button onclick="requestLogout()" type="button" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium py-2 px-4 rounded-xl text-xs">
+                Tizimdan chiqish
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: Markaz nomi va logotipi -->
+<div id="brand-modal" class="fixed inset-0 bg-slate-950/75 hidden items-center justify-center z-50 p-4">
+    <div class="surface-card rounded-2xl max-w-md w-full p-6 space-y-4 animate-reveal">
+        <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+            <h3 class="font-bold text-lg text-white">Markaz nomi va logotipini yangilash</h3>
+            <button onclick="closeModal('brand-modal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="space-y-3">
+            <div class="flex items-center gap-4">
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center text-white font-extrabold text-xl overflow-hidden border border-amber-300/40 shrink-0">
+                    <span id="modal-logo-fallback">OM</span>
+                    <img id="modal-logo-preview" src="" alt="Preview" class="w-full h-full object-cover hidden">
+                </div>
+                <div class="text-xs text-slate-300 space-y-1">
+                    <p class="font-semibold text-white">Logotip rasmi</p>
+                    <p class="text-slate-400">Qurilmadan rasm tanlang yoki rasm havolasini kiriting.</p>
+                    <button type="button" onclick="clearBrandLogo()" class="text-rose-300 hover:underline text-xs">Rasmni olib tashlash</button>
+                </div>
+            </div>
+            <div>
+                <label class="text-xs font-semibold text-slate-300">O'quv markazi nomi</label>
+                <input type="text" id="brand-name-input" placeholder="O'quv markazi nomi" class="input-dark w-full rounded-lg p-2.5 text-sm mt-1">
+            </div>
+            <div>
+                <label class="text-xs font-semibold text-slate-300">Qurilmadan rasm yuklash</label>
+                <input type="file" id="brand-logo-file" accept="image/*" onchange="handleLogoFileSelect(event)" class="input-dark w-full rounded-lg p-2 text-xs mt-1">
+            </div>
+            <div>
+                <label class="text-xs font-semibold text-slate-300">Yoki rasm havolasi (URL)</label>
+                <input type="url" id="brand-logo-url" oninput="handleLogoUrlInput()" placeholder="https://example.com/logo.png" class="input-dark w-full rounded-lg p-2.5 text-sm mt-1">
+            </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-3">
+            <button onclick="closeModal('brand-modal')" class="px-4 py-2 text-sm text-slate-300 hover:bg-slate-800 rounded-lg">Bekor qilish</button>
+            <button onclick="saveBrandSettings()" class="px-4 py-2 text-sm bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold rounded-lg">Saqlash</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: Tizimdan chiqish tasdiqlovi -->
+<div id="logout-modal" class="fixed inset-0 bg-slate-950/75 hidden items-center justify-center z-50 p-4">
+    <div class="surface-card rounded-2xl max-w-sm w-full p-6 space-y-4 animate-reveal text-center">
+        <div class="w-12 h-12 rounded-full bg-rose-500/15 text-rose-300 flex items-center justify-center mx-auto text-lg">
+            <i class="fa-solid fa-right-from-bracket"></i>
+        </div>
+        <div>
+            <h3 class="font-bold text-lg text-white">Tizimdan chiqilsinmi?</h3>
+            <p class="text-xs text-slate-400 mt-1">Barcha ma'lumotlaringiz bulutda saqlangan holda qoladi.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-3 pt-2">
+            <button onclick="closeModal('logout-modal')" class="py-2.5 px-4 rounded-xl text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200">
+                Yo'q
+            </button>
+            <button onclick="confirmLogout()" class="py-2.5 px-4 rounded-xl text-sm font-bold bg-rose-500 hover:bg-rose-400 text-white">
+                Ha
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: Rahbar -->
+<div id="director-modal" class="fixed inset-0 bg-slate-950/75 hidden items-center justify-center z-50 p-4">
+    <div class="surface-card rounded-2xl max-w-md w-full p-6 space-y-4 animate-reveal">
+        <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+            <h3 class="font-bold text-lg text-white">Rahbar ma'lumotlari</h3>
+            <button onclick="closeModal('director-modal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="space-y-3">
+            <div>
+                <label class="text-xs font-semibold text-slate-300">Rahbarning F.I.Sh</label>
+                <input type="text" id="dir-name-input" placeholder="Masalan: Rustamov Javohir" class="input-dark w-full rounded-lg p-2.5 text-sm mt-1">
+            </div>
+            <div>
+                <label class="text-xs font-semibold text-slate-300">Lavozimi</label>
+                <input type="text" id="dir-role-input" placeholder="Masalan: Bosh direktor" class="input-dark w-full rounded-lg p-2.5 text-sm mt-1">
+            </div>
+            <div>
+                <label class="text-xs font-semibold text-slate-300">Telefon raqami (ixtiyoriy)</label>
+                <input type="text" id="dir-phone-input" placeholder="+998 90 123 45 67" class="input-dark w-full rounded-lg p-2.5 text-sm mt-1">
+            </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-3">
+            <button onclick="closeModal('director-modal')" class="px-4 py-2 text-sm text-slate-300 hover:bg-slate-800 rounded-lg">Bekor qilish</button>
+            <button onclick="saveDirector()" class="px-4 py-2 text-sm bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold rounded-lg">Saqlash</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: To'lov qabul qilish -->
+<div id="payment-modal" class="fixed inset-0 bg-slate-950/75 hidden items-center justify-center z-50 p-4">
+    <div class="surface-card rounded-2xl max-w-md w-full p-6 space-y-4 animate-reveal">
+        <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+            <h3 class="font-bold text-lg text-white">To'lov qabul qilish</h3>
+            <button onclick="closeModal('payment-modal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="space-y-3">
+            <div>
+                <label class="text-xs font-semibold text-slate-300">O'quvchini tanlang</label>
+                <select id="pay-student-id" class="input-dark w-full rounded-lg p-2.5 text-sm mt-1"></select>
+            </div>
+            <div>
+                <label class="text-xs font-semibold text-slate-300">To'lov qaysi oy uchun?</label>
+                <select id="pay-month" class="input-dark w-full rounded-lg p-2.5 text-sm mt-1"></select>
+            </div>
+            <div>
+                <label class="text-xs font-semibold text-slate-300">To'lov summasi (so'm)</label>
+                <input type="number" id="pay-amount" value="500000" class="input-dark w-full rounded-lg p-2.5 text-sm mt-1">
+            </div>
+            <div>
+                <label class="text-xs font-semibold text-slate-300">To'lov usuli</label>
+                <select id="pay-method" class="input-dark w-full rounded-lg p-2.5 text-sm mt-1">
+                    <option value="Naqd">Naqd pul</option>
+                    <option value="Karta (Terminal)">Plastik karta (Terminal)</option>
+                    <option value="Click">Click</option>
+                    <option value="Payme">Payme</option>
+                    <option value="Uzum">Uzum Bank</option>
+                </select>
+            </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-3">
+            <button onclick="closeModal('payment-modal')" class="px-4 py-2 text-sm text-slate-300 hover:bg-slate-800 rounded-lg">Bekor qilish</button>
+            <button onclick="submitPayment()" class="px-4 py-2 text-sm bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-lg">Tasdiqlash</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: Yangi o'quvchi -->
+<div id="student-modal" class="fixed inset-0 bg-slate-950/75 hidden items-center justify-center z-50 p-4">
+    <div class="surface-card rounded-2xl max-w-md w-full p-6 space-y-4 animate-reveal">
+        <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+            <h3 class="font-bold text-lg text-white">Yangi o'quvchi qo'shish</h3>
+            <button onclick="closeModal('student-modal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="space-y-3">
+            <div>
+                <label class="text-xs font-semibold text-slate-300">F.I.Sh</label>
+                <input type="text" id="new-st-name" placeholder="O'quvchi ismi va familiyasi" class="input-dark w-full rounded-lg p-2.5 text-sm mt-1">
+            </div>
+            <div>
+                <label class="text-xs font-semibold text-slate-300">Telefon raqami</label>
+                <input type="text" id="new-st-phone" placeholder="+998 90 123 45 67" class="input-dark w-full rounded-lg p-2.5 text-sm mt-1">
+            </div>
+            <div>
+                <label class="text-xs font-semibold text-slate-300">Guruh</label>
+                <select id="new-st-group" class="input-dark w-full rounded-lg p-2.5 text-sm mt-1"></select>
+            </div>
+            <div>
+                <label class="text-xs font-semibold text-slate-300">Boshlang'ich balans (so'm)</label>
+                <input type="number" id="new-st-balance" value="0" class="input-dark w-full rounded-lg p-2.5 text-sm mt-1">
+            </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-3">
+            <button onclick="closeModal('student-modal')" class="px-4 py-2 text-sm text-slate-300 hover:bg-slate-800 rounded-lg">Bekor qilish</button>
+            <button onclick="addStudent()" class="px-4 py-2 text-sm bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold rounded-lg">Saqlash</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: Yangi guruh -->
+<div id="group-modal" class="fixed inset-0 bg-slate-950/75 hidden items-center justify-center z-50 p-4">
+    <div class="surface-card rounded-2xl max-w-md w-full p-6 space-y-4 animate-reveal">
+        <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+            <h3 class="font-bold text-lg text-white">Yangi guruh ochish</h3>
+            <button onclick="closeModal('group-modal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="space-y-3">
+            <div>
+                <label class="text-xs font-semibold text-slate-300">Guruh nomi</label>
+                <input type="text" id="new-gr-name" placeholder="Masalan: Ingliz tili yoki Dasturlash" class="input-dark w-full rounded-lg p-2.5 text-sm mt-1">
+            </div>
+            <div>
+                <label class="text-xs font-semibold text-slate-300">O'qituvchi ismi</label>
+                <input type="text" id="new-gr-teacher" placeholder="O'qituvchining F.I.Sh" class="input-dark w-full rounded-lg p-2.5 text-sm mt-1">
+            </div>
+            <div>
+                <label class="text-xs font-semibold text-slate-300 block mb-1.5">Haftada qaysi kunlar dars bo'ladi?</label>
+                <div class="grid grid-cols-4 gap-1.5" id="group-days-checkboxes"></div>
+                <p id="group-days-summary" class="text-[11px] text-sky-300 mt-1">Haftada 3 kun tanlangan</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                    <label class="text-xs font-semibold text-slate-300">Dars soati</label>
+                    <input type="time" id="new-gr-time" value="15:00" class="input-dark w-full rounded-lg p-2 text-sm mt-1">
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-slate-300">Oylik (12 dars)</label>
+                    <input type="number" id="new-gr-price" value="600000" class="input-dark w-full rounded-lg p-2 text-sm mt-1">
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-slate-300">Ulush (%)</label>
+                    <input type="number" id="new-gr-share" value="40" class="input-dark w-full rounded-lg p-2 text-sm mt-1">
+                </div>
+            </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-3">
+            <button onclick="closeModal('group-modal')" class="px-4 py-2 text-sm text-slate-300 hover:bg-slate-800 rounded-lg">Bekor qilish</button>
+            <button onclick="addGroup()" class="px-4 py-2 text-sm bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold rounded-lg">Yaratish</button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="fixed bottom-5 right-5 bg-slate-900/95 text-white text-sm px-4 py-3 rounded-xl shadow-xl hidden items-center gap-2 z-50 max-w-md border border-sky-400/35">
+    <i class="fa-solid fa-snowflake text-sky-300"></i>
+    <span id="toast-msg">Amal bajarildi</span>
+</div>
+
+<script>
+    const SESSION_KEY = 'hp_center_session_v6';
+    const USER_DATA_PREFIX = 'hp_center_workspace_v6_';
+    const PAYMENT_REQUESTS_KEY = 'hp_center_payment_requests_v6';
+    const SNOW_PREF_KEY = 'hp_center_snow_v6';
+
+    const FIREBASE_DB_URL = "https://boshqaruv-markaz-default-rtdb.firebaseio.com";
+
+    const RECEIVER_CARD = "4067070000784178";
+    const RECEIVER_CARD_FORMATTED = "4067 0700 0078 4178";
+    const TELEGRAM_RECEIPT_USER = "abrorjon_yusufjonov";
+
+    const TRIAL_DURATION_MS = 10 * 60 * 1000;
+    const SUBSCRIPTION_PRICE_UZS = 39900;
+
+    const MONTHS_UZ = [
+        "Yanvar", "Fevral", "Mart", "Aprel", "May", "Iyun",
+        "Iyul", "Avgust", "Sentabr", "Oktabr", "Noyabr", "Dekabr"
+    ];
+
+    const NAV_ITEMS = [
+        { id: 'dashboard', icon: 'fa-chart-pie', label: 'Statistika dashboard' },
+        { id: 'schedule', icon: 'fa-calendar-days', label: 'Dars jadvali' },
+        { id: 'students', icon: 'fa-user-graduate', label: "O'quvchilar ro'yxati" },
+        { id: 'groups', icon: 'fa-clipboard-check', label: 'Davomat tizimi' },
+        { id: 'exams', icon: 'fa-graduation-cap', label: 'Imtihonlar moduli' },
+        { id: 'sms', icon: 'fa-envelope-open-text', label: 'SMS xabarnoma' },
+        { id: 'finance', icon: 'fa-wallet', label: "To'lov hisobotlari" },
+        { id: 'reports', icon: 'fa-file-lines', label: 'Hisobotlar' },
+        { id: 'teachers', icon: 'fa-chalkboard-user', label: "O'qituvchilar oyligi" }
+    ];
+
+    const WEEKDAYS = [
+        { code: "DU", name: "Dushanba", jsDay: 1 },
+        { code: "SE", name: "Seshanba", jsDay: 2 },
+        { code: "CH", name: "Chorshanba", jsDay: 3 },
+        { code: "PA", name: "Payshanba", jsDay: 4 },
+        { code: "JU", name: "Juma", jsDay: 5 },
+        { code: "SH", name: "Shanba", jsDay: 6 },
+        { code: "YA", name: "Yakshanba", jsDay: 0 }
+    ];
+
+    let selectedScheduleDay = "DU";
+    let snowEnabled = localStorage.getItem(SNOW_PREF_KEY) !== "off";
+    let draftLogoData = "";
+    let trialInterval = null;
+    let lessonCheckerInterval = null;
+    let cloudSyncInterval = null;
+
+    let ringtoneStopTimer = null;
+    let ringtoneLoopTimer = null;
+    let ringtoneAudioCtx = null;
+
+    function createEmptyWorkspace() {
+        return {
+            brand: { name: "HP CENTER", logo: "" },
+            director: { name: "", role: "O'quv markazi rahbari", phone: "" },
+            subscription: {
+                trialStartedAt: Date.now(),
+                paidUntil: 0,
+                paymentPending: false,
+                paymentStartedAt: 0
+            },
+            groups: [],
+            students: [],
+            transactions: [],
+            schedules: [],
+            exams: [],
+            smsLogs: [],
+            spokenAlerts: []
+        };
+    }
+
+    function simpleHash(str) {
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i++) {
+            h ^= str.charCodeAt(i);
+            h = Math.imul(h, 16777619);
+        }
+        return (h >>> 0).toString(16);
+    }
+
+    function normalizeLogin(raw) {
+        return String(raw || "").trim().toLowerCase();
+    }
+
+    function normalizePhone(raw) {
+        const digits = String(raw || "").replace(/\D/g, "");
+        if (!digits) return "";
+        if (digits.startsWith("998") && digits.length === 12) return "+" + digits;
+        if (digits.length === 9) return "+998" + digits;
+        return "+" + digits;
+    }
+
+    let currentSessionUser = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+    let state = createEmptyWorkspace();
+
+    function saveSession(userObj) {
+        currentSessionUser = userObj;
+        if (userObj) {
+            localStorage.setItem(SESSION_KEY, JSON.stringify(userObj));
+        } else {
+            localStorage.removeItem(SESSION_KEY);
+        }
+    }
+
+    function getCurrentUser() {
+        return currentSessionUser;
+    }
+
+    function normalizeWorkspace(raw) {
+        const ws = Object.assign(createEmptyWorkspace(), raw || {});
+        ws.brand = Object.assign({ name: "HP CENTER", logo: "" }, ws.brand || {});
+        ws.director = Object.assign({ name: "", role: "O'quv markazi rahbari", phone: "" }, ws.director || {});
+        ws.subscription = Object.assign({
+            trialStartedAt: Date.now(),
+            paidUntil: 0,
+            paymentPending: false,
+            paymentStartedAt: 0
+        }, ws.subscription || {});
+        ws.groups = Array.isArray(ws.groups) ? ws.groups : [];
+        ws.students = Array.isArray(ws.students) ? ws.students : [];
+        ws.transactions = Array.isArray(ws.transactions) ? ws.transactions : [];
+        ws.schedules = Array.isArray(ws.schedules) ? ws.schedules : [];
+        ws.exams = Array.isArray(ws.exams) ? ws.exams : [];
+        ws.smsLogs = Array.isArray(ws.smsLogs) ? ws.smsLogs : [];
+        ws.spokenAlerts = Array.isArray(ws.spokenAlerts) ? ws.spokenAlerts : [];
+        return ws;
+    }
+
+    function loadLocalWorkspace(uid) {
+        const raw = JSON.parse(localStorage.getItem(USER_DATA_PREFIX + uid) || "null");
+        state = normalizeWorkspace(raw);
+    }
+
+    async function pushWorkspaceToFirebase(uid, workspaceObj) {
+        if (!uid) return;
+        try {
+            await fetch(`${FIREBASE_DB_URL}/workspaces/${encodeURIComponent(uid)}.json`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(workspaceObj)
+            });
+        } catch (err) {
+            console.error("Workspace bulutga saqlanmadi:", err);
+        }
+    }
+
+    async function pullWorkspaceFromFirebase(uid) {
+        if (!uid) return false;
+        try {
+            const res = await fetch(`${FIREBASE_DB_URL}/workspaces/${encodeURIComponent(uid)}.json`);
+            if (!res.ok) return false;
+            const cloudWs = await res.json();
+            if (cloudWs && typeof cloudWs === "object") {
+                const localPaid = Number(state.subscription?.paidUntil || 0);
+                state = normalizeWorkspace(cloudWs);
+                if (localPaid > Number(state.subscription?.paidUntil || 0)) {
+                    state.subscription.paidUntil = localPaid;
+                }
+                localStorage.setItem(USER_DATA_PREFIX + uid, JSON.stringify(state));
+                return true;
+            }
+        } catch (_) {}
+        return false;
+    }
+
+    function saveState() {
+        const user = getCurrentUser();
+        if (!user) return;
+        localStorage.setItem(USER_DATA_PREFIX + user.uid, JSON.stringify(state));
+        pushWorkspaceToFirebase(user.uid, state);
+        renderAll();
+    }
+
+    function saveStateQuiet() {
+        const user = getCurrentUser();
+        if (!user) return;
+        localStorage.setItem(USER_DATA_PREFIX + user.uid, JSON.stringify(state));
+        pushWorkspaceToFirebase(user.uid, state);
+    }
+
+    async function sendPaymentRequestToFirebase(reqObj) {
+        try {
+            await fetch(`${FIREBASE_DB_URL}/payment_requests/${encodeURIComponent(reqObj.reqId)}.json`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(reqObj)
+            });
+        } catch (err) {
+            console.error("Firebase'ga so'rov yuborishda xatolik:", err);
+        }
+    }
+
+    async function syncSubscriptionFromFirebase() {
+        const user = getCurrentUser();
+        if (!user || !user.uid || user.uid === "guest") return;
+        try {
+            const res = await fetch(`${FIREBASE_DB_URL}/subscriptions/${encodeURIComponent(user.uid)}.json`);
+            if (!res.ok) return;
+            const cloudSub = await res.json();
+            if (!cloudSub || typeof cloudSub !== "object") return;
+
+            const cloudPaidUntil = Number(cloudSub.paidUntil || 0);
+            const localPaidUntil = Number(state.subscription?.paidUntil || 0);
+            let changed = false;
+
+            if (cloudPaidUntil > localPaidUntil) {
+                state.subscription.paidUntil = cloudPaidUntil;
+                changed = true;
+            }
+            if (cloudSub.paymentPending === false && state.subscription.paymentPending === true && cloudPaidUntil > Date.now()) {
+                state.subscription.paymentPending = false;
+                changed = true;
+            }
+            if (changed) {
+                saveStateQuiet();
+                const subModal = document.getElementById('subscription-modal');
+                if (subModal && !subModal.classList.contains('hidden') && cloudPaidUntil > Date.now()) {
+                    closeModal('subscription-modal');
+                    showToast("30 kunlik obuna admin tomonidan tasdiqlandi!");
+                }
+            }
+        } catch (_) {}
+    }
+
+    function hasActivePaidSubscription() {
+        return Number(state.subscription?.paidUntil || 0) > Date.now();
+    }
+
+    function hasActiveTrial() {
+        const now = Date.now();
+        const trialStarted = Number(state.subscription?.trialStartedAt || now);
+        return (now - trialStarted) < TRIAL_DURATION_MS;
+    }
+
+    function isSubscriptionActive() {
+        return hasActivePaidSubscription() || hasActiveTrial();
+    }
+
+    function getRemainingTrialMs() {
+        const now = Date.now();
+        const trialStarted = Number(state.subscription?.trialStartedAt || now);
+        return Math.max(0, TRIAL_DURATION_MS - (now - trialStarted));
+    }
+
+    function updateSubscriptionBadgeAndGate() {
+        const user = getCurrentUser();
+        const badge = document.getElementById('trial-timer-badge');
+        if (!user || !badge) return;
+
+        renderBrand();
+        renderDirector();
+
+        const now = Date.now();
+        const paidUntil = Number(state.subscription?.paidUntil || 0);
+
+        if (paidUntil > now) {
+            const daysLeft = Math.ceil((paidUntil - now) / (24 * 60 * 60 * 1000));
+            badge.innerText = `Obuna faol (${daysLeft} kun)`;
+            badge.className = "bg-emerald-500/20 text-emerald-200 border border-emerald-400/35 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold";
+            return;
+        }
+
+        if (hasActiveTrial()) {
+            const remMs = getRemainingTrialMs();
+            const totalSec = Math.floor(remMs / 1000);
+            const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+            const secs = String(totalSec % 60)).padStart(2, '0');
+            badge.innerText = `Sinov: ${mins}:${secs}`;
+            badge.className = "bg-amber-400/15 text-amber-200 border border-amber-300/30 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold";
+        } else {
+            badge.innerText = "Vaqt tugadi (39 900 so'm)";
+            badge.className = "bg-rose-500/20 text-rose-200 border border-rose-400/35 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold";
+            openSubscriptionModal(true);
+        }
+    }
+
+    function openSubscriptionModal(forceExpiredLock = false) {
+        const user = getCurrentUser();
+        const titleEl = document.getElementById('sub-modal-title');
+        const subEl = document.getElementById('sub-modal-subtitle');
+        const closeBtn = document.getElementById('sub-close-btn');
+        const pendingBox = document.getElementById('payment-in-progress-box');
+        const clickLink = document.getElementById('click-wallet-pay-link');
+        const tgLink = document.getElementById('send-receipt-telegram-link');
+
+        const active = isSubscriptionActive();
+
+        if (!active || forceExpiredLock) {
+            titleEl.innerText = "Saytdan foydalanish vaqti tugadi";
+            subEl.innerText = "30 kunlik obuna sotib oling (39 900 so'm)";
+            closeBtn.classList.add('hidden');
+        } else {
+            titleEl.innerText = "Oylik obuna — 39 900 so'm / 30 kun";
+            subEl.innerText = "Click hamyon orqali 4067 0700 0078 4178 kartasiga to'lang";
+            closeBtn.classList.remove('hidden');
+        }
+
+        pendingBox.classList.toggle('hidden', !Boolean(state.subscription?.paymentPending));
+
+        const orderId = user ? `${user.uid}_${Date.now()}` : `sub_${Date.now()}`;
+        clickLink.href = `https://my.click.uz/services/pay?amount=${SUBSCRIPTION_PRICE_UZS}&card_number=${RECEIVER_CARD}&transaction_param=${encodeURIComponent(orderId)}`;
+
+        const receiptText = encodeURIComponent(
+            `Assalomu alaykum! CRM 30 kunlik obuna (39 900 so'm) uchun to'lov qildim. Login: ${user ? user.login : '-'}, ID: ${user ? user.uid : '-'}`
+        );
+        tgLink.href = `https://t.me/${TELEGRAM_RECEIPT_USER}?text=${receiptText}`;
+
+        document.getElementById('subscription-modal').classList.remove('hidden');
+        document.getElementById('subscription-modal').classList.add('flex');
+    }
+
+    function handleClickPayStart() {
+        const user = getCurrentUser();
+        const now = Date.now();
+
+        state.subscription.paymentPending = true;
+        state.subscription.paymentStartedAt = now;
+        saveStateQuiet();
+
+        const reqObj = {
+            reqId: "req_" + now + "_" + Math.random().toString(36).slice(2, 6),
+            uid: user ? user.uid : "guest",
+            name: user ? user.name : "Noma'lum foydalanuvchi",
+            login: user ? user.login : "-",
+            centerName: state.brand?.name || "HP CENTER",
+            amount: SUBSCRIPTION_PRICE_UZS,
+            card: RECEIVER_CARD_FORMATTED,
+            createdAt: now,
+            status: "pending"
+        };
+
+        const localReqs = JSON.parse(localStorage.getItem(PAYMENT_REQUESTS_KEY) || "[]");
+        localReqs.unshift(reqObj);
+        localStorage.setItem(PAYMENT_REQUESTS_KEY, JSON.stringify(localReqs.slice(0, 100)));
+
+        sendPaymentRequestToFirebase(reqObj);
+
+        document.getElementById('payment-in-progress-box').classList.remove('hidden');
+        showToast("To'lov jarayonda! So'rov admin panelga yuborildi, chekni @abrorjon_yusufjonov ga yuboring.");
+    }
+
+    function copyReceiverCard() {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(RECEIVER_CARD).catch(() => {});
+        }
+        showToast(`Karta raqami nusxalandi: ${RECEIVER_CARD_FORMATTED}`);
+    }
+
+    function ensureSubscribedOrPrompt() {
+        if (isSubscriptionActive()) return true;
+        openSubscriptionModal(true);
+        return false;
+    }
+
+    function startSubscriptionWatcher() {
+        if (trialInterval) clearInterval(trialInterval);
+        if (cloudSyncInterval) clearInterval(cloudSyncInterval);
+        updateSubscriptionBadgeAndGate();
+        syncSubscriptionFromFirebase();
+        trialInterval = setInterval(updateSubscriptionBadgeAndGate, 1000);
+        cloudSyncInterval = setInterval(syncSubscriptionFromFirebase, 4000);
+    }
+
+    function playMarimbaPatternOnce(ctx) {
+        const notes = [659.25, 783.99, 1318.51, 987.77, 1046.50, 1174.66, 1318.51, 1046.50];
+        const step = 0.16;
+        const now = ctx.currentTime;
+
+        notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            const t0 = now + idx * step;
+            osc.frequency.setValueAtTime(freq, t0);
+            gain.gain.setValueAtTime(0.001, t0);
+            gain.gain.linearRampToValueAtTime(0.14, t0 + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0008, t0 + step * 1.45);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t0);
+            osc.stop(t0 + step * 1.5);
+        });
+    }
+
+    function stopRingtoneAndBanner() {
+        if (ringtoneLoopTimer) { clearInterval(ringtoneLoopTimer); ringtoneLoopTimer = null; }
+        if (ringtoneStopTimer) { clearTimeout(ringtoneStopTimer); ringtoneStopTimer = null; }
+        if (ringtoneAudioCtx) { ringtoneAudioCtx.close().catch(() => {}); ringtoneAudioCtx = null; }
+        document.getElementById('lesson-alert-banner').classList.add('hidden');
+    }
+
+    function startIphoneRingtone30s(labelText = "Dars vaqti bo'ldi!") {
+        stopRingtoneAndBanner();
+        document.getElementById('lesson-alert-text').innerText = `${labelText} — iPhone ringtone (30 soniya)`;
+        document.getElementById('lesson-alert-banner').classList.remove('hidden');
+
+        try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+                ringtoneAudioCtx = new AudioCtx();
+                playMarimbaPatternOnce(ringtoneAudioCtx);
+                ringtoneLoopTimer = setInterval(() => {
+                    if (ringtoneAudioCtx) playMarimbaPatternOnce(ringtoneAudioCtx);
+                }, 1650);
+            }
+        } catch (_) {}
+
+        ringtoneStopTimer = setTimeout(() => { stopRingtoneAndBanner(); }, 30000);
+    }
+
+    function testIphoneRingtone30s() {
+        startIphoneRingtone30s("Dars vaqti (sinov)");
+        showToast("iPhone ringtone 30 soniya davomida chalinadi");
+    }
+
+    function getNowHHMM() {
+        const d = new Date();
+        return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function checkScheduledLessons() {
+        if (!getCurrentUser() || !isSubscriptionActive()) return;
+        const now = new Date();
+        const todayCode = WEEKDAYS.find(w => w.jsDay === now.getDay())?.code;
+        const hhmm = getNowHHMM();
+        const todayKey = now.toISOString().slice(0, 10);
+
+        state.schedules.forEach(item => {
+            if (item.day === todayCode && item.time === hhmm) {
+                const alertKey = `${todayKey}_${item.id}_${hhmm}`;
+                if (!state.spokenAlerts.includes(alertKey)) {
+                    state.spokenAlerts.push(alertKey);
+                    saveStateQuiet();
+                    const grp = state.groups.find(g => g.id === item.groupId);
+                    startIphoneRingtone30s(`${grp ? grp.name : "Guruh"} (${hhmm})`);
+                }
+            }
+        });
+    }
+
+    function startLessonClockWatcher() {
+        if (lessonCheckerInterval) clearInterval(lessonCheckerInterval);
+        checkScheduledLessons();
+        lessonCheckerInterval = setInterval(checkScheduledLessons, 15000);
+    }
+
+    function populateMonthSelects() {
+        const currentMonthName = MONTHS_UZ[new Date().getMonth()];
+        ['pay-month', 'sim-month'].forEach(id => {
+            const sel = document.getElementById(id);
+            if (!sel) return;
+            sel.innerHTML = MONTHS_UZ.map(m =>
+                `<option value="${m}" ${m === currentMonthName ? 'selected' : ''}>${m}</option>`
+            ).join('');
+        });
+    }
+
+    function renderGroupDaysCheckboxes() {
+        const wrap = document.getElementById('group-days-checkboxes');
+        if (!wrap) return;
+        const defaultSelected = ["DU", "CH", "JU"];
+        wrap.innerHTML = WEEKDAYS.map(d => {
+            const checked = defaultSelected.includes(d.code);
+            return `
+                <label class="flex items-center gap-1.5 bg-slate-800/80 border border-slate-700 rounded-lg px-2 py-1.5 text-xs cursor-pointer hover:border-sky-400">
+                    <input type="checkbox" class="gr-day-cb accent-sky-400" value="${d.code}" ${checked ? 'checked' : ''} onchange="updateGroupDaysSummary()">
+                    <span>${d.code}</span>
+                </label>
+            `;
+        }).join('');
+        updateGroupDaysSummary();
+    }
+
+    function getSelectedGroupDays() {
+        return Array.from(document.querySelectorAll('.gr-day-cb:checked')).map(cb => cb.value);
+    }
+
+    function updateGroupDaysSummary() {
+        const days = getSelectedGroupDays();
+        const el = document.getElementById('group-days-summary');
+        if (el) {
+            el.innerText = days.length
+                ? `Haftada ${days.length} kun tanlangan: ${days.join(", ")}`
+                : "Kamida 1 ta kunni belgilang";
+        }
+    }
+
+    function buildNavigation() {
+        const html = NAV_ITEMS.map(item => `
+            <button onclick="switchTab('${item.id}'); toggleMobileDrawer(false);" id="nav-${item.id}" class="nav-item w-full flex items-center gap-3 px-4 py-2.5 text-sm text-slate-300 hover:bg-slate-800/70 rounded-lg md:rounded-none">
+                <i class="fa-solid ${item.icon} w-5 text-center"></i> ${item.label}
+            </button>
+        `).join('');
+
+        document.getElementById('desktop-nav-container').innerHTML = html;
+        document.getElementById('mobile-nav-container').innerHTML = html;
+    }
+
+    function toggleMobileDrawer(open) {
+        document.getElementById('mobile-drawer').classList.toggle('hidden', !open);
+    }
+
+    function initSnowflakes() {
+        const layer = document.getElementById("snow-layer");
+        if (!layer) return;
+        layer.innerHTML = "";
+        const flakes = ["❄", "❅", "✦", "•"];
+        for (let i = 0; i < 28; i++) {
+            const el = document.createElement("span");
+            el.className = "snowflake";
+            el.innerText = flakes[i % flakes.length];
+            el.style.left = `${Math.random() * 100}%`;
+            el.style.fontSize = `${10 + Math.random() * 10}px`;
+            el.style.opacity = `${0.25 + Math.random() * 0.45}`;
+            const fallSec = 9 + Math.random() * 10;
+            const swaySec = 3.5 + Math.random() * 4;
+            const delay = -Math.random() * 12;
+            el.style.animationDuration = `${fallSec}s, ${swaySec}s`;
+            el.style.animationDelay = `${delay}s, ${delay}s`;
+            layer.appendChild(el);
+        }
+        applySnowState();
+    }
+
+    function applySnowState() {
+        document.documentElement.style.setProperty("--snow-opacity", snowEnabled ? "1" : "0");
+        const btn = document.getElementById("snow-toggle-btn");
+        if (btn) btn.innerText = snowEnabled ? "❄️ Qor: Yonilgan" : "❄️ Qor: O'chirilgan";
+    }
+
+    function toggleSnow() {
+        snowEnabled = !snowEnabled;
+        localStorage.setItem(SNOW_PREF_KEY, snowEnabled ? "on" : "off");
+        applySnowState();
+        showToast(snowEnabled ? "Qor animatsiyasi yoqildi" : "Qor animatsiyasi o'chirildi");
+    }
+
+    function renderBrand() {
+        const centerName = (state.brand && state.brand.name) ? state.brand.name : "HP CENTER";
+        const logoUrl = (state.brand && state.brand.logo) ? state.brand.logo : "";
+        const initials = centerName
+            .split(" ")
+            .filter(Boolean)
+            .slice(0, 2)
+            .map(w => w[0])
+            .join("")
+            .toUpperCase() || "OM";
+
+        document.title = `${centerName} — CRM va To'lov Tizimi`;
+        document.querySelectorAll('.brand-center-name').forEach(el => { el.textContent = centerName; });
+        document.querySelectorAll('.brand-initials').forEach(el => {
+            el.textContent = initials;
+            el.classList.toggle('hidden', Boolean(logoUrl));
+        });
+        document.querySelectorAll('.brand-logo-img').forEach(img => {
+            if (logoUrl) {
+                img.src = logoUrl;
+                img.classList.remove('hidden');
+            } else {
+                img.src = "";
+                img.classList.add('hidden');
+            }
+        });
+    }
+
+    function openBrandModal() {
+        const currentName = (state.brand && state.brand.name) ? state.brand.name : "HP CENTER";
+        draftLogoData = (state.brand && state.brand.logo) ? state.brand.logo : "";
+        document.getElementById('brand-name-input').value = currentName;
+        document.getElementById('brand-logo-file').value = "";
+        document.getElementById('brand-logo-url').value = draftLogoData.startsWith("data:") ? "" : draftLogoData;
+        updateBrandModalPreview(currentName, draftLogoData);
+        document.getElementById('brand-modal').classList.remove('hidden');
+        document.getElementById('brand-modal').classList.add('flex');
+    }
+
+    function updateBrandModalPreview(nameText, logoSrc) {
+        const initials = (nameText || "OM")
+            .split(" ")
+            .filter(Boolean)
+            .slice(0, 2)
+            .map(w => w[0])
+            .join("")
+            .toUpperCase() || "OM";
+        const fallback = document.getElementById('modal-logo-fallback');
+        const preview = document.getElementById('modal-logo-preview');
+        fallback.textContent = initials;
+        if (logoSrc) {
+            preview.src = logoSrc;
+            preview.classList.remove('hidden');
+            fallback.classList.add('hidden');
+        } else {
+            preview.src = "";
+            preview.classList.add('hidden');
+            fallback.classList.remove('hidden');
+        }
+    }
+
+    function handleLogoFileSelect(e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+            draftLogoData = evt.target.result || "";
+            document.getElementById('brand-logo-url').value = "";
+            updateBrandModalPreview(document.getElementById('brand-name-input').value.trim() || "HP CENTER", draftLogoData);
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function handleLogoUrlInput() {
+        draftLogoData = document.getElementById('brand-logo-url').value.trim();
+        updateBrandModalPreview(document.getElementById('brand-name-input').value.trim() || "HP CENTER", draftLogoData);
+    }
+
+    function clearBrandLogo() {
+        draftLogoData = "";
+        document.getElementById('brand-logo-file').value = "";
+        document.getElementById('brand-logo-url').value = "";
+        updateBrandModalPreview(document.getElementById('brand-name-input').value.trim() || "HP CENTER", "");
+    }
+
+    function saveBrandSettings() {
+        const nameVal = document.getElementById('brand-name-input').value.trim();
+        if (!nameVal) return alert("O'quv markazi nomini kiriting!");
+        state.brand = { name: nameVal, logo: draftLogoData || "" };
+        saveState();
+        closeModal('brand-modal');
+        showToast("Markaz nomi va logotipi yangilandi");
+    }
+
+    function toggleAuthMode() {
+        const loginForm = document.getElementById('login-form');
+        const regForm = document.getElementById('register-form');
+        const btn = document.getElementById('toggle-auth-btn');
+        const sub = document.getElementById('auth-subtitle');
+        const hidden = regForm.classList.contains('hidden');
+        if (hidden) {
+            loginForm.classList.add('hidden');
+            regForm.classList.remove('hidden');
+            sub.innerText = "O'zingizga login va parol yarating (kamida 6 ta belgi)";
+            btn.innerText = "Mavjud login va parol bilan kirish";
+        } else {
+            regForm.classList.add('hidden');
+            loginForm.classList.remove('hidden');
+            sub.innerText = "Login va parol bilan shaxsiy kabinetga kirish";
+            btn.innerText = "Yangi login va parol yaratib ro'yxatdan o'tish";
+        }
+    }
+
+    async function fetchCloudUsers() {
+        try {
+            const res = await fetch(`${FIREBASE_DB_URL}/users.json`);
+            if (!res.ok) return [];
+            const data = await res.json();
+            return data && typeof data === "object" ? Object.values(data) : [];
+        } catch (err) {
+            console.error("Foydalanuvchilarni o'qishda xatolik:", err);
+            return [];
+        }
+    }
+
+    async function handleRegister(e) {
+        e.preventDefault();
+        const btn = document.getElementById('reg-submit-btn');
+        const name = document.getElementById('reg-name').value.trim();
+        const centerName = document.getElementById('reg-center-name').value.trim() || "HP CENTER";
+        const rawLogin = document.getElementById('reg-login').value.trim();
+        const loginKey = normalizeLogin(rawLogin);
+        const rawPhone = document.getElementById('reg-phone').value.trim();
+        const normPhone = rawPhone ? normalizePhone(rawPhone) : "";
+        const pass = document.getElementById('reg-password').value;
+        const passConfirm = document.getElementById('reg-password-confirm').value;
+
+        if (!name) return alert("Ismingizni kiriting!");
+        if (loginKey.length < 3) return alert("Login kamida 3 ta belgidan iborat bo'lsin!");
+        if (pass.length < 6) return alert("Parol kamida 6 ta belgidan iborat bo'lishi shart!");
+        if (pass !== passConfirm) return alert("Parollar bir-biriga mos kelmadi!");
+
+        btn.disabled = true;
+        btn.innerText = "Saqlanmoqda...";
+
+        try {
+            const cloudUsers = await fetchCloudUsers();
+            const exists = cloudUsers.some(u =>
+                normalizeLogin(u.login) === loginKey ||
+                (normPhone && u.phone && normalizePhone(u.phone) === normPhone)
+            );
+            if (exists) {
+                return alert("Bu login yoki telefon raqami allaqachon ro'yxatdan o'tgan!");
+            }
+
+            const uid = "user_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+            const newUser = {
+                uid,
+                name,
+                login: rawLogin,
+                phone: normPhone,
+                passwordHash: simpleHash(pass),
+                createdAt: Date.now()
+            };
+
+            const userPutRes = await fetch(`${FIREBASE_DB_URL}/users/${encodeURIComponent(uid)}.json`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(newUser)
+            });
+
+            if (!userPutRes.ok) {
+                return alert("Serverga saqlab bo'lmadi. Internet yoki Firebase sozlamalarini tekshiring.");
+            }
+
+            const ws = createEmptyWorkspace();
+            ws.brand.name = centerName;
+            ws.director = { name, role: "O'quv markazi rahbari", phone: normPhone };
+            ws.subscription.trialStartedAt = Date.now();
+
+            localStorage.setItem(USER_DATA_PREFIX + uid, JSON.stringify(ws));
+            await pushWorkspaceToFirebase(uid, ws);
+
+            saveSession({ uid: newUser.uid, name: newUser.name, login: newUser.login, phone: newUser.phone });
+            document.getElementById('register-form').reset();
+            await checkAuth();
+            showToast("Hisob bulutda yaratildi! Endi istalgan qurilmadan kira olasiz.");
+        } finally {
+            btn.disabled = false;
+            btn.innerText = "Ro'yxatdan o'tish va kirish";
+        }
+    }
+
+    async function handleLogin(e) {
+        e.preventDefault();
+        const btn = document.getElementById('login-submit-btn');
+        const rawId = document.getElementById('login-identifier').value.trim();
+        const idKey = normalizeLogin(rawId);
+        const phoneKey = normalizePhone(rawId);
+        const pass = document.getElementById('login-password').value;
+
+        if (pass.length < 6) return alert("Parol kamida 6 ta belgidan iborat bo'lishi kerak!");
+        const passHash = simpleHash(pass);
+
+        btn.disabled = true;
+        btn.innerText = "Tekshirilmoqda...";
+
+        try {
+            const cloudUsers = await fetchCloudUsers();
+            const user = cloudUsers.find(u => {
+                const loginMatch = normalizeLogin(u.login) === idKey;
+                const phoneMatch = u.phone && phoneKey && phoneKey.length >= 10 && normalizePhone(u.phone) === phoneKey;
+                return (loginMatch || phoneMatch) && u.passwordHash === passHash;
+            });
+
+            if (!user) {
+                return alert("Login yoki parol noto'g'ri! (Yoki internet aloqasini tekshiring)");
+            }
+
+            saveSession({ uid: user.uid, name: user.name, login: user.login, phone: user.phone || "" });
+            await checkAuth();
+            showToast(`Xush kelibsiz, ${user.name}!`);
+        } finally {
+            btn.disabled = false;
+            btn.innerText = "Tizimga kirish";
+        }
+    }
+
+    function requestLogout() {
+        document.getElementById('logout-modal').classList.remove('hidden');
+        document.getElementById('logout-modal').classList.add('flex');
+    }
+
+    function confirmLogout() {
+        stopRingtoneAndBanner();
+        closeModal('logout-modal');
+        closeModal('subscription-modal');
+        saveSession(null);
+        checkAuth();
+        showToast("Tizimdan chiqildi");
+    }
+
+    async function checkAuth() {
+        const authScreen = document.getElementById('auth-screen');
+        const appScreen = document.getElementById('app-screen');
+        const currentUser = getCurrentUser();
+
+        if (currentUser) {
+            loadLocalWorkspace(currentUser.uid);
+            authScreen.classList.add('hidden');
+            appScreen.classList.remove('hidden');
+            appScreen.classList.add('flex');
+            populateMonthSelects();
+            initReportDates();
+            renderAll();
+
+            await pullWorkspaceFromFirebase(currentUser.uid);
+            renderAll();
+
+            startSubscriptionWatcher();
+            startLessonClockWatcher();
+        } else {
+            if (trialInterval) clearInterval(trialInterval);
+            if (lessonCheckerInterval) clearInterval(lessonCheckerInterval);
+            if (cloudSyncInterval) clearInterval(cloudSyncInterval);
+            stopRingtoneAndBanner();
+            state = createEmptyWorkspace();
+            renderBrand();
+            appScreen.classList.add('hidden');
+            appScreen.classList.remove('flex');
+            authScreen.classList.remove('hidden');
+        }
+    }
+
+    function openDirectorModal() {
+        if (!ensureSubscribedOrPrompt()) return;
+        document.getElementById('dir-name-input').value = state.director.name || "";
+        document.getElementById('dir-role-input').value = state.director.role || "O'quv markazi rahbari";
+        document.getElementById('dir-phone-input').value = state.director.phone || "";
+        document.getElementById('director-modal').classList.remove('hidden');
+        document.getElementById('director-modal').classList.add('flex');
+    }
+
+    function saveDirector() {
+        const name = document.getElementById('dir-name-input').value.trim();
+        const role = document.getElementById('dir-role-input').value.trim() || "O'quv markazi rahbari";
+        const phone = document.getElementById('dir-phone-input').value.trim();
+        if (!name) return alert("Rahbarning ismini kiriting!");
+        state.director = { name, role, phone };
+        saveState();
+        closeModal('director-modal');
+        showToast("Rahbar ma'lumotlari saqlandi");
+    }
+
+    function renderDirector() {
+        const dir = state.director || {};
+        const nameEl = document.getElementById('director-name-display');
+        const roleEl = document.getElementById('director-role-display');
+        const initEl = document.getElementById('director-initials');
+        const initials = dir.name
+            ? (dir.name.split(" ").filter(Boolean).length >= 2
+                ? (dir.name.split(" ").filter(Boolean)[0][0] + dir.name.split(" ").filter(Boolean)[1][0]).toUpperCase()
+                : dir.name.slice(0, 2).toUpperCase())
+            : "RB";
+
+        if (nameEl) nameEl.innerText = dir.name || "Rahbar kiritilmagan";
+        if (roleEl) roleEl.innerText = dir.name ? (dir.phone ? `${dir.role} • ${dir.phone}` : (dir.role || "Rahbar")) : "Kiritish uchun bosing";
+        if (initEl) initEl.innerText = initials;
+
+        document.querySelectorAll('.director-name-sync').forEach(el => { el.innerText = dir.name || "Rahbar kiritilmagan"; });
+        document.querySelectorAll('.director-role-sync').forEach(el => { el.innerText = dir.name ? (dir.phone ? `${dir.role} • ${dir.phone}` : (dir.role || "Rahbar")) : "Kiritish uchun bosing"; });
+        const mobInit = document.getElementById('director-initials-mobile');
+        if (mobInit) mobInit.innerText = initials;
+    }
+
+    function formatMoney(num) {
+        return Number(num || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so'm";
+    }
+
+    function showToast(msg) {
+        const toast = document.getElementById('toast');
+        document.getElementById('toast-msg').innerText = msg;
+        toast.classList.remove('hidden');
+        toast.classList.add('flex');
+        setTimeout(() => {
+            toast.classList.add('hidden');
+            toast.classList.remove('flex');
+        }, 3500);
+    }
+
+    function switchTab(tab) {
+        if (!ensureSubscribedOrPrompt()) return;
+        const titles = Object.fromEntries(NAV_ITEMS.map(n => [n.id, n.label]));
+        NAV_ITEMS.forEach(item => {
+            const sec = document.getElementById('tab-' + item.id);
+            if (sec) sec.classList.add('hidden');
+        });
+        document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('nav-active'));
+
+        const activeSec = document.getElementById('tab-' + tab);
+        if (activeSec) activeSec.classList.remove('hidden');
+        document.querySelectorAll(`#nav-${tab}`).forEach(btn => btn.classList.add('nav-active'));
+
+        document.getElementById('page-title').innerText = titles[tab] || 'CRM';
+        const mainEl = document.getElementById('main-content');
+        mainEl.classList.remove('animate-reveal');
+        void mainEl.offsetWidth;
+        mainEl.classList.add('animate-reveal');
+    }
+
+    function renderScheduleDayButtons() {
+        const wrap = document.getElementById('schedule-day-buttons');
+        wrap.innerHTML = WEEKDAYS.map(d => {
+            const active = d.code === selectedScheduleDay;
+            return `<button type="button" onclick="selectScheduleDay('${d.code}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold ${active ? 'bg-sky-500 text-slate-950 font-bold' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">${d.code}</button>`;
+        }).join('');
+
+        const currentDayObj = WEEKDAYS.find(d => d.code === selectedScheduleDay) || WEEKDAYS[0];
+        document.getElementById('active-day-label').innerText = `${currentDayObj.name} (${currentDayObj.code})`;
+
+        const groupSelect = document.getElementById('sched-group');
+        groupSelect.innerHTML = `<option value="">Guruhni tanlang</option>` + state.groups.map(g => `<option value="${g.id}">${g.name} (${g.lessonTime || '15:00'})</option>`).join('');
+    }
+
+    function selectScheduleDay(code) {
+        selectedScheduleDay = code;
+        renderSchedule();
+    }
+
+    function addScheduleItem() {
+        if (!ensureSubscribedOrPrompt()) return;
+        const groupId = parseInt(document.getElementById('sched-group').value);
+        const time = document.getElementById('sched-time').value.trim();
+        const room = document.getElementById('sched-room').value.trim();
+        if (!groupId) return alert("Avval guruhni tanlang!");
+        if (!time) return alert("Dars soatini tanlang!");
+
+        state.schedules.push({ id: Date.now(), day: selectedScheduleDay, groupId, time, room: room || "Asosiy xona" });
+        document.getElementById('sched-room').value = "";
+        saveState();
+        showToast("Dars jadvalga qo'shildi");
+    }
+
+    function deleteScheduleItem(id) {
+        if (!ensureSubscribedOrPrompt()) return;
+        state.schedules = state.schedules.filter(item => item.id !== id);
+        saveState();
+        showToast("Jadvaldan o'chirildi");
+    }
+
+    function renderSchedule() {
+        renderScheduleDayButtons();
+        const items = state.schedules.filter(s => s.day === selectedScheduleDay);
+        document.getElementById('active-day-count').innerText = `${items.length} ta dars`;
+
+        const tbody = document.getElementById('schedule-table');
+        tbody.innerHTML = items.length ? items.map(item => {
+            const g = state.groups.find(gr => gr.id === item.groupId);
+            return `
+                <tr>
+                    <td class="py-3 px-4 font-mono text-xs font-semibold text-sky-300">${item.time}</td>
+                    <td class="py-3 px-4 font-medium text-white">${g ? g.name : "Guruh o'chirilgan"}</td>
+                    <td class="py-3 px-4 text-slate-300">${g ? g.teacher : '-'}</td>
+                    <td class="py-3 px-4 text-slate-400">${item.room}</td>
+                    <td class="py-3 px-4 text-right">
+                        <button onclick="deleteScheduleItem(${item.id})" class="text-xs text-rose-300 hover:bg-rose-500/15 px-2.5 py-1 rounded">O'chirish</button>
+                    </td>
+                </tr>
+            `;
+        }).join('') : `<tr><td colspan="5" class="py-8 text-center text-slate-400">Bu kunga hali dars kiritilmagan</td></tr>`;
+    }
+
+    function addExamResult() {
+        if (!ensureSubscribedOrPrompt()) return;
+        const subject = document.getElementById('exam-subject').value.trim();
+        const studentId = parseInt(document.getElementById('exam-student').value);
+        const score = parseFloat(document.getElementById('exam-score').value);
+        const maxScore = parseFloat(document.getElementById('exam-max').value) || 100;
+        if (!subject) return alert("Fan nomini kiriting!");
+        if (!studentId) return alert("O'quvchini tanlang!");
+        if (isNaN(score) || score < 0) return alert("Ballni to'g'ri kiriting!");
+
+        state.exams.push({ id: Date.now(), date: new Date().toISOString().slice(0, 10), subject, studentId, score, maxScore });
+        document.getElementById('exam-subject').value = "";
+        document.getElementById('exam-score').value = "";
+        saveState();
+        showToast("Imtihon natijasi saqlandi");
+    }
+
+    function deleteExamResult(id) {
+        if (!ensureSubscribedOrPrompt()) return;
+        state.exams = state.exams.filter(e => e.id !== id);
+        saveState();
+        showToast("Imtihon natijasi o'chirildi");
+    }
+
+    function renderExams() {
+        const studentSelect = document.getElementById('exam-student');
+        studentSelect.innerHTML = `<option value="">O'quvchini tanlang</option>` + state.students.map(s => `<option value="${s.id}">#${s.id} — ${s.name}</option>`).join('');
+        const tbody = document.getElementById('exams-table');
+        tbody.innerHTML = state.exams.length ? [...state.exams].reverse().map(e => {
+            const st = state.students.find(s => s.id === e.studentId);
+            const pct = e.maxScore > 0 ? Math.round((e.score / e.maxScore) * 100) : 0;
+            return `
+                <tr>
+                    <td class="py-3 px-4 text-xs text-slate-400">${e.date}</td>
+                    <td class="py-3 px-4 font-medium text-white">${st ? st.name : "Noma'lum"}</td>
+                    <td class="py-3 px-4 text-slate-200">${e.subject}</td>
+                    <td class="py-3 px-4 font-semibold text-sky-300">${e.score} / ${e.maxScore}</td>
+                    <td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${pct >= 60 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-400/15 text-amber-200'}">${pct}%</span></td>
+                    <td class="py-3 px-4 text-right">
+                        <button onclick="deleteExamResult(${e.id})" class="text-xs text-rose-300 hover:bg-rose-500/15 px-2.5 py-1 rounded">O'chirish</button>
+                    </td>
+                </tr>
+            `;
+        }).join('') : `<tr><td colspan="6" class="py-8 text-center text-slate-400">Hali imtihon natijalari kiritilmagan</td></tr>`;
+    }
+
+    function toggleSmsTargetInputs() {
+        const aud = document.getElementById('sms-audience').value;
+        document.getElementById('sms-student-select').classList.toggle('hidden', aud !== 'student');
+        const groupSel = document.getElementById('sms-group');
+        groupSel.classList.toggle('hidden', aud !== 'group');
+        if (aud === 'group') {
+            groupSel.innerHTML = `<option value="">Guruhni tanlang</option>` + state.groups.map(g => `<option value="${g.id}">${g.name}</option>`).join('');
+        }
+    }
+
+    function makeTelHref(rawPhone) {
+        const cleaned = String(rawPhone || "").replace(/[^+\d]/g, "");
+        return cleaned ? `tel:${cleaned}` : "tel:";
+    }
+
+    function recordSmsAction(recipientLabel, phoneText, message) {
+        const now = new Date().toISOString().slice(0, 16).replace('T', ' ');
+        state.smsLogs.push({ id: Date.now(), date: now, recipient: recipientLabel, phone: phoneText || "Ko'rsatilmagan", message });
+        saveState();
+    }
+
+    function triggerCallFromSmsForm() {
+        if (!ensureSubscribedOrPrompt()) return;
+        const aud = document.getElementById('sms-audience').value;
+        const message = document.getElementById('sms-message').value.trim() || "O'quv markazi xabarnomasi";
+        let targets = [];
+        if (aud === 'student') {
+            const sid = parseInt(document.getElementById('sms-student-select').value);
+            const found = state.students.find(s => s.id === sid);
+            if (!found) return alert("Avval o'quvchini tanlang!");
+            targets = [found];
+        } else if (aud === 'debtors') {
+            targets = state.students.filter(s => s.balance < 0);
+        } else if (aud === 'group') {
+            const gid = parseInt(document.getElementById('sms-group').value);
+            if (!gid) return alert("Guruhni tanlang!");
+            targets = state.students.filter(s => s.groupId === gid);
+        } else {
+            targets = [...state.students];
+        }
+        if (!targets.length) return alert("Tanlangan bo'limda o'quvchilar topilmadi.");
+        const first = targets[0];
+        recordSmsAction(targets.length > 1 ? `${first.name} (+${targets.length - 1} ta)` : first.name, first.phone, message);
+        window.location.href = makeTelHref(first.phone);
+    }
+
+    function renderSmsSection() {
+        toggleSmsTargetInputs();
+        const studentSel = document.getElementById('sms-student-select');
+        const prevSid = studentSel.value;
+        studentSel.innerHTML = `<option value="">O'quvchini tanlang</option>` + state.students.map(s =>
+            `<option value="${s.id}" ${String(s.id) === prevSid ? 'selected' : ''}>#${s.id} — ${s.name} (${s.phone})</option>`
+        ).join('');
+
+        document.getElementById('sms-students-count').innerText = `${state.students.length} ta o'quvchi`;
+
+        document.getElementById('sms-students-table').innerHTML = state.students.length ? state.students.map(s => {
+            const grp = state.groups.find(g => g.id === s.groupId);
+            return `
+                <tr class="hover:bg-slate-800/40">
+                    <td class="py-3 px-4 font-mono text-xs text-sky-300">#${s.id}</td>
+                    <td class="py-3 px-4 font-medium text-white">${s.name}</td>
+                    <td class="py-3 px-4 text-slate-300">${s.phone}</td>
+                    <td class="py-3 px-4 text-slate-400">${grp ? grp.name : '-'}</td>
+                    <td class="py-3 px-4 font-semibold ${s.balance < 0 ? 'text-rose-400' : 'text-emerald-400'}">${formatMoney(s.balance)}</td>
+                    <td class="py-3 px-4 text-right">
+                        <a href="${makeTelHref(s.phone)}" onclick="recordSmsAction('${s.name.replace(/'/g, "\\'")}', '${s.phone}', document.getElementById('sms-message').value || 'SMS / Qo\'ng\'iroq eslatmasi')" class="action-btn inline-flex items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold px-3 py-1.5 rounded-lg">
+                            <i class="fa-solid fa-phone"></i> SMS / Qo'ng'iroq
+                        </a>
+                    </td>
+                </tr>
+            `;
+        }).join('') : `<tr><td colspan="6" class="py-8 text-center text-slate-400">Hali o'quvchilar qo'shilmagan</td></tr>`;
+
+        document.getElementById('sms-log-table').innerHTML = state.smsLogs.length ? [...state.smsLogs].reverse().map(log => `
+            <tr>
+                <td class="py-3 px-4 text-xs text-slate-400">${log.date}</td>
+                <td class="py-3 px-4 font-medium text-white">${log.recipient}</td>
+                <td class="py-3 px-4 text-sky-300 font-mono text-xs">${log.phone}</td>
+                <td class="py-3 px-4 text-slate-300 max-w-md truncate">${log.message}</td>
+            </tr>
+        `).join('') : `<tr><td colspan="4" class="py-8 text-center text-slate-400">Hali xabarnoma yoki qo'ng'iroq qayd etilmagan</td></tr>`;
+    }
+
+    function initReportDates() {
+        const fromEl = document.getElementById('rep-from');
+        const toEl = document.getElementById('rep-to');
+        if (!fromEl.value || !toEl.value) {
+            const today = new Date().toISOString().slice(0, 10);
+            fromEl.value = today.slice(0, 8) + "01";
+            toEl.value = today;
+        }
+    }
+
+    function getFilteredTransactions() {
+        const fromVal = document.getElementById('rep-from').value;
+        const toVal = document.getElementById('rep-to').value;
+        return state.transactions.filter(t => {
+            const d = (t.date || "").slice(0, 10);
+            if (fromVal && d < fromVal) return false;
+            if (toVal && d > toVal) return false;
+            return true;
+        });
+    }
+
+    function renderReports() {
+        initReportDates();
+        const filteredTx = getFilteredTransactions();
+        const periodIncome = filteredTx.reduce((s, t) => s + t.amount, 0);
+        document.getElementById('rep-period-income').innerText = formatMoney(periodIncome);
+        document.getElementById('rep-period-tx-count').innerText = `${filteredTx.length} ta to'lov`;
+
+        const avgPct = state.exams.length
+            ? Math.round(state.exams.reduce((s, e) => s + ((e.score / (e.maxScore || 100)) * 100), 0) / state.exams.length)
+            : 0;
+        document.getElementById('rep-exam-avg').innerText = `${avgPct}%`;
+        document.getElementById('rep-exam-total').innerText = `${state.exams.length} ta natija`;
+        document.getElementById('rep-sms-total').innerText = `${state.smsLogs.length} ta`;
+
+        document.getElementById('reports-table').innerHTML = filteredTx.length ? [...filteredTx].reverse().map(t => {
+            const st = state.students.find(s => s.id === t.studentId);
+            const fullName = st ? st.name : "Noma'lum o'quvchi";
+            return `
+                <tr>
+                    <td class="py-3 px-4 text-xs text-slate-400">${t.date}</td>
+                    <td class="py-3 px-4 font-mono text-xs text-sky-300">#${t.studentId}</td>
+                    <td class="py-3 px-4 font-medium text-white">${fullName}</td>
+                    <td class="py-3 px-4 text-amber-200">${t.month || "Joriy oy"}</td>
+                    <td class="py-3 px-4 text-slate-300">${t.method}</td>
+                    <td class="py-3 px-4 font-semibold text-emerald-400">${formatMoney(t.amount)}</td>
+                </tr>
+            `;
+        }).join('') : `<tr><td colspan="6" class="py-8 text-center text-slate-400">Tanlangan sana oralig'ida to'lovlar yo'q</td></tr>`;
+    }
+
+    function exportReportCSV() {
+        if (!ensureSubscribedOrPrompt()) return;
+        const rows = [["Sana", "Oquvchi_ID", "Oquvchi_FISH", "Qaysi_oy", "Tolov_usuli", "Summa"]];
+        getFilteredTransactions().forEach(t => {
+            const st = state.students.find(s => s.id === t.studentId);
+            const fullName = st ? st.name : "Noma'lum o'quvchi";
+            rows.push([t.date, t.studentId, fullName, t.month || "Joriy oy", t.method, t.amount]);
+        });
+        const csvContent = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+        const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `hisobot-${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("CSV hisobot yuklab olindi");
+    }
+
+    function renderDashboard() {
+        document.getElementById('stat-students').innerText = state.students.length + " ta";
+        document.getElementById('stat-groups').innerText = state.groups.length + " ta";
+        document.getElementById('stat-exams').innerText = state.exams.length + " ta";
+        document.getElementById('stat-sms').innerText = state.smsLogs.length + " ta";
+        document.getElementById('stat-schedules').innerText = state.schedules.length + " ta";
+
+        const totalIncome = state.transactions.reduce((sum, t) => sum + t.amount, 0);
+        document.getElementById('stat-income').innerText = formatMoney(totalIncome);
+
+        const debtors = state.students.filter(s => s.balance < 0);
+        const totalDebt = debtors.reduce((sum, s) => sum + Math.abs(s.balance), 0);
+        document.getElementById('stat-debt').innerText = formatMoney(totalDebt);
+        document.getElementById('stat-debtors-count').innerText = debtors.length + " ta qarzdor o'quvchi";
+
+        document.getElementById('dashboard-debtors').innerHTML = debtors.length ? debtors.map(s => {
+            const group = state.groups.find(g => g.id === s.groupId);
+            return `
+                <tr>
+                    <td class="py-3 font-mono text-xs text-slate-400">#${s.id}</td>
+                    <td class="py-3 font-medium text-white">${s.name}</td>
+                    <td class="py-3 text-slate-400">${group ? group.name : '-'}</td>
+                    <td class="py-3 font-semibold text-rose-400">${formatMoney(s.balance)}</td>
+                    <td class="py-3 text-right">
+                        <button onclick="openPaymentModal(${s.id})" class="text-xs bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 px-2.5 py-1 rounded font-medium">To'lov</button>
+                    </td>
+                </tr>
+            `;
+        }).join('') : `<tr><td colspan="5" class="py-6 text-center text-slate-400">Hozircha qarzdor o'quvchilar yo'q</td></tr>`;
+
+        const methods = {};
+        state.transactions.forEach(t => { methods[t.method] = (methods[t.method] || 0) + t.amount; });
+        const methodsDiv = document.getElementById('payment-methods-stats');
+        const keys = Object.keys(methods);
+        methodsDiv.innerHTML = keys.length ? keys.map(m => {
+            const pct = totalIncome ? Math.round((methods[m] / totalIncome) * 100) : 0;
+            return `
+                <div>
+                    <div class="flex justify-between text-xs font-medium mb-1">
+                        <span class="text-slate-200">${m}</span>
+                        <span class="text-sky-300">${formatMoney(methods[m])} (${pct}%)</span>
+                    </div>
+                    <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                        <div class="bg-gradient-to-r from-sky-400 to-emerald-400 h-full rounded-full" style="width: ${pct}%"></div>
+                    </div>
+                </div>
+            `;
+        }).join('') : `<p class="text-xs text-slate-400 py-4 text-center">Hali to'lovlar kiritilmagan</p>`;
+    }
+
+    function renderStudents() {
+        const search = document.getElementById('student-search').value.toLowerCase();
+        const filter = document.getElementById('student-filter').value;
+        const filtered = state.students.filter(s => {
+            const matchSearch = s.name.toLowerCase().includes(search) || s.id.toString().includes(search);
+            if (filter === 'debt') return matchSearch && s.balance < 0;
+            if (filter === 'positive') return matchSearch && s.balance >= 0;
+            return matchSearch;
+        });
+
+        document.getElementById('students-table').innerHTML = filtered.length ? filtered.map(s => {
+            const group = state.groups.find(g => g.id === s.groupId);
+            const badgeClass = s.balance < 0 ? 'bg-rose-500/15 text-rose-300' : 'bg-emerald-500/15 text-emerald-300';
+            return `
+                <tr class="hover:bg-slate-800/40">
+                    <td class="py-3 px-4 font-mono text-xs font-semibold text-sky-300">${s.id}</td>
+                    <td class="py-3 px-4 font-medium text-white">${s.name}</td>
+                    <td class="py-3 px-4 text-slate-300">${s.phone}</td>
+                    <td class="py-3 px-4 text-slate-400">${group ? group.name : '-'}</td>
+                    <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-full text-xs font-semibold ${badgeClass}">${formatMoney(s.balance)}</span></td>
+                    <td class="py-3 px-4 text-right">
+                        <button onclick="openPaymentModal(${s.id})" class="text-xs bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-2.5 py-1 rounded">+ To'lov</button>
+                    </td>
+                </tr>
+            `;
+        }).join('') : `<tr><td colspan="6" class="py-8 text-center text-slate-400">Hali o'quvchi qo'shilmagan. "Yangi o'quvchi qo'shish" tugmasini bosing.</td></tr>`;
+    }
+
+    function renderGroups() {
+        const container = document.getElementById('groups-container');
+        container.innerHTML = state.groups.length ? state.groups.map(g => {
+            const groupStudents = state.students.filter(s => s.groupId === g.id);
+            const perLesson = Math.round(g.price / g.lessons);
+            return `
+                <div class="surface-card rounded-xl p-5 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-start border-b border-slate-800 pb-3 gap-2">
+                            <div>
+                                <h4 class="font-bold text-base text-white">${g.name}</h4>
+                                <p class="text-xs text-slate-400 mt-0.5"><i class="fa-solid fa-user-tie mr-1"></i> ${g.teacher} • Haftada ${g.daysCount || 3} kun (${g.days}) • Soat ${g.lessonTime || '15:00'}</p>
+                            </div>
+                            <span class="text-xs bg-sky-500/15 text-sky-300 font-semibold px-2.5 py-1 rounded-lg shrink-0">
+                                1 dars: ${formatMoney(perLesson)}
+                            </span>
+                        </div>
+
+                        <div class="mt-4 space-y-2">
+                            <p class="text-xs font-semibold text-slate-400 uppercase">Guruh o'quvchilari (${groupStudents.length} ta)</p>
+                            ${groupStudents.map(s => `
+                                <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/70 border border-slate-800/80 p-2.5 rounded-lg">
+                                    <div>
+                                        <p class="text-sm font-medium text-white">${s.name} <span class="text-xs text-slate-400">(#${s.id})</span></p>
+                                        <p class="text-xs ${s.balance < 0 ? 'text-rose-400' : 'text-emerald-400'}">Balans: ${formatMoney(s.balance)}</p>
+                                    </div>
+                                    <button onclick="markAttendance(${s.id}, ${perLesson})" class="text-xs bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold px-3 py-1.5 rounded-lg">
+                                        <i class="fa-solid fa-check mr-1"></i> Keldi (-${perLesson.toLocaleString()})
+                                    </button>
+                                </div>
+                            `).join('') || '<p class="text-xs text-slate-400 py-2">Bu guruhga hali o\'quvchi biriktirilmagan</p>'}
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-slate-800 flex flex-wrap justify-between items-center gap-2">
+                        <span class="text-xs text-slate-400">Oylik: <b class="text-slate-200">${formatMoney(g.price)}</b></span>
+                        <button onclick="chargeMonthly(${g.id})" class="text-xs text-amber-200 bg-amber-400/15 hover:bg-amber-400/25 px-3 py-1.5 rounded-lg font-medium">
+                            Butun guruhga oylik yozish
+                        </button>
+                    </div>
+                </div>
+            `;
+        }).join('') : `<div class="lg:col-span-2 surface-card rounded-xl p-8 text-center text-slate-400 text-sm">Hali guruh ochilmagan. "Yangi guruh ochish" tugmasini bosing.</div>`;
+    }
+
+    function renderFinance() {
+        document.getElementById('transactions-table').innerHTML = state.transactions.length ? [...state.transactions].reverse().map(t => {
+            const st = state.students.find(s => s.id === t.studentId);
+            return `
+                <tr>
+                    <td class="py-3 px-4 text-xs text-slate-400">${t.date}</td>
+                    <td class="py-3 px-4 font-medium text-white">${st ? st.name : 'Noma\'lum'} <span class="text-xs text-slate-400">(#${t.studentId})</span></td>
+                    <td class="py-3 px-4 text-amber-200 font-medium">${t.month || 'Joriy oy'}</td>
+                    <td class="py-3 px-4"><span class="px-2 py-0.5 bg-slate-800 text-slate-200 rounded text-xs font-medium">${t.method}</span></td>
+                    <td class="py-3 px-4 font-semibold text-emerald-400">+${formatMoney(t.amount)}</td>
+                </tr>
+            `;
+        }).join('') : `<tr><td colspan="5" class="py-8 text-center text-slate-400">Hali to'lovlar amalga oshirilmagan</td></tr>`;
+    }
+
+    function renderTeachers() {
+        document.getElementById('teachers-table').innerHTML = state.groups.length ? state.groups.map(g => {
+            const groupStudentsIds = state.students.filter(s => s.groupId === g.id).map(s => s.id);
+            const groupIncome = state.transactions.filter(t => groupStudentsIds.includes(t.studentId)).reduce((sum, t) => sum + t.amount, 0);
+            const salary = Math.round(groupIncome * (g.share / 100));
+            return `
+                <tr>
+                    <td class="py-3 px-4 font-medium text-white">${g.teacher}</td>
+                    <td class="py-3 px-4 text-slate-300">${g.name}</td>
+                    <td class="py-3 px-4"><span class="bg-sky-500/15 text-sky-300 px-2 py-0.5 rounded text-xs font-semibold">${g.share}%</span></td>
+                    <td class="py-3 px-4 text-slate-200">${formatMoney(groupIncome)}</td>
+                    <td class="py-3 px-4 font-bold text-emerald-400">${formatMoney(salary)}</td>
+                </tr>
+            `;
+        }).join('') : `<tr><td colspan="5" class="py-8 text-center text-slate-400">Guruhlar yaratilgach o'qituvchilar oyligi shu yerda hisoblanadi</td></tr>`;
+    }
+
+    function markAttendance(studentId, lessonPrice) {
+        if (!ensureSubscribedOrPrompt()) return;
+        const st = state.students.find(s => s.id === studentId);
+        if (st) {
+            st.balance -= lessonPrice;
+            saveState();
+            showToast(`${st.name} davomat qilindi (-${formatMoney(lessonPrice)})`);
+        }
+    }
+
+    function chargeMonthly(groupId) {
+        if (!ensureSubscribedOrPrompt()) return;
+        const g = state.groups.find(gr => gr.id === groupId);
+        if (!g) return;
+        state.students.filter(s => s.groupId === groupId).forEach(s => { s.balance -= g.price; });
+        saveState();
+        showToast(`${g.name} guruhiga oylik to'lov hisoblandi`);
+    }
+
+    function openPaymentModal(preselectId = null) {
+        if (!ensureSubscribedOrPrompt()) return;
+        if (!state.students.length) return alert("Avval kamida bitta o'quvchi qo'shing!");
+        populateMonthSelects();
+        const select = document.getElementById('pay-student-id');
+        select.innerHTML = state.students.map(s => `<option value="${s.id}" ${s.id === preselectId ? 'selected' : ''}>#${s.id} — ${s.name} (${formatMoney(s.balance)})</option>`).join('');
+        document.getElementById('payment-modal').classList.remove('hidden');
+        document.getElementById('payment-modal').classList.add('flex');
+    }
+
+    function submitPayment() {
+        if (!ensureSubscribedOrPrompt()) return;
+        const studentId = parseInt(document.getElementById('pay-student-id').value);
+        const month = document.getElementById('pay-month').value;
+        const amount = parseInt(document.getElementById('pay-amount').value);
+        const method = document.getElementById('pay-method').value;
+        if (!amount || amount <= 0) return alert("Summani to'g'ri kiriting");
+
+        const st = state.students.find(s => s.id === studentId);
+        if (st) {
+            st.balance += amount;
+            const now = new Date().toISOString().slice(0, 16).replace('T', ' ');
+            state.transactions.push({ id: Date.now(), date: now, studentId, month, amount, method });
+            saveState();
+            closeModal('payment-modal');
+            showToast(`${st.name} (${month} oyi) hisobiga ${formatMoney(amount)} qo'shildi`);
+        }
+    }
+
+    function simulateOnlinePayment() {
+        if (!ensureSubscribedOrPrompt()) return;
+        const id = parseInt(document.getElementById('sim-id').value);
+        const month = document.getElementById('sim-month').value;
+        const amount = parseInt(document.getElementById('sim-amount').value);
+        const provider = document.getElementById('sim-provider').value;
+        const st = state.students.find(s => s.id === id);
+        if (!st) return alert("Bunday ID raqamli o'quvchi topilmadi!");
+        if (!amount || amount <= 0) return alert("Summani kiriting");
+
+        st.balance += amount;
+        const now = new Date().toISOString().slice(0, 16).replace('T', ' ');
+        state.transactions.push({ id: Date.now(), date: now, studentId: id, month, amount, method: provider });
+        saveState();
+        showToast(`${provider} (${month}) orqali #${id} (${st.name}) to'lovi qabul qilindi!`);
+    }
+
+    function openStudentModal() {
+        if (!ensureSubscribedOrPrompt()) return;
+        if (!state.groups.length) return alert("Avval 'Davomat tizimi' bo'limida kamida bitta guruh oching!");
+        const select = document.getElementById('new-st-group');
+        select.innerHTML = state.groups.map(g => `<option value="${g.id}">${g.name}</option>`).join('');
+        document.getElementById('student-modal').classList.remove('hidden');
+        document.getElementById('student-modal').classList.add('flex');
+    }
+
+    function addStudent() {
+        if (!ensureSubscribedOrPrompt()) return;
+        const name = document.getElementById('new-st-name').value.trim();
+        const phone = document.getElementById('new-st-phone').value.trim();
+        const groupId = parseInt(document.getElementById('new-st-group').value);
+        const balance = parseInt(document.getElementById('new-st-balance').value) || 0;
+        if (!name) return alert("O'quvchi ismini kiriting");
+
+        const nextId = state.students.length ? Math.max(...state.students.map(s => s.id)) + 1 : 1001;
+        state.students.push({ id: nextId, name, phone: phone || "+998 345 51 87", groupId, balance });
+        document.getElementById('new-st-name').value = "";
+        document.getElementById('new-st-phone').value = "";
+        document.getElementById('new-st-balance').value = "0";
+        saveState();
+        closeModal('student-modal');
+        showToast(`Yangi o'quvchi qo'shildi (ID: #${nextId})`);
+    }
+
+    function openGroupModal() {
+        if (!ensureSubscribedOrPrompt()) return;
+        renderGroupDaysCheckboxes();
+        document.getElementById('group-modal').classList.remove('hidden');
+        document.getElementById('group-modal').classList.add('flex');
+    }
+
+    function addGroup() {
+        if (!ensureSubscribedOrPrompt()) return;
+        const name = document.getElementById('new-gr-name').value.trim();
+        const teacher = document.getElementById('new-gr-teacher').value.trim();
+        const selectedDays = getSelectedGroupDays();
+        const lessonTime = document.getElementById('new-gr-time').value || "15:00";
+        const price = parseInt(document.getElementById('new-gr-price').value) || 500000;
+        const share = parseInt(document.getElementById('new-gr-share').value) || 40;
+
+        if (!name || !teacher) return alert("Guruh nomi va o'qituvchini kiriting");
+        if (!selectedDays.length) return alert("Haftada kamida 1 ta dars kunini belgilang!");
+
+        const nextId = state.groups.length ? Math.max(...state.groups.map(g => g.id)) + 1 : 1;
+        state.groups.push({
+            id: nextId,
+            name,
+            teacher,
+            price,
+            lessons: 12,
+            share,
+            days: selectedDays.join("-"),
+            daysCount: selectedDays.length,
+            lessonTime
+        });
+
+        selectedDays.forEach(dayCode => {
+            state.schedules.push({
+                id: Date.now() + Math.random(),
+                day: dayCode,
+                groupId: nextId,
+                time: lessonTime,
+                room: "Asosiy xona"
+            });
+        });
+
+        document.getElementById('new-gr-name').value = "";
+        document.getElementById('new-gr-teacher').value = "";
+        saveState();
+        closeModal('group-modal');
+        showToast(`"${name}" guruhi yaratildi (${selectedDays.length} kun, ${lessonTime})`);
+    }
+
+    function sendBulkSMS() {
+        if (!ensureSubscribedOrPrompt()) return;
+        const debtors = state.students.filter(s => s.balance < 0);
+        if (!debtors.length) return showToast("Qarzdor o'quvchilar yo'q");
+        const first = debtors[0];
+        recordSmsAction(`${first.name} (+${debtors.length - 1} qarzdor)`, first.phone, "To'lov qarzdorligingizni yopishni so'raymiz.");
+        window.location.href = makeTelHref(first.phone);
+    }
+
+    function closeModal(id) {
+        document.getElementById(id).classList.add('hidden');
+        document.getElementById(id).classList.remove('flex');
+    }
+
+    function renderAll() {
+        renderBrand();
+        renderDirector();
+        renderDashboard();
+        renderSchedule();
+        renderStudents();
+        renderGroups();
+        renderExams();
+        renderSmsSection();
+        renderFinance();
+        renderReports();
+        renderTeachers();
+        updateSubscriptionBadgeAndGate();
+    }
+
+    buildNavigation();
+    populateMonthSelects();
+    initSnowflakes();
+    checkAuth();
+</script>
+</body>
+</html>
